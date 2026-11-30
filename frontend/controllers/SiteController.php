@@ -91,7 +91,18 @@ class SiteController extends Controller
      */
     public function actionIndex(): string
     {
-        return $this->render('index');
+        $locais = Local::find()
+            ->with(['localFotos' => function ($query) {
+                $query->orderBy(['ordem' => SORT_ASC]);
+            }])
+            ->where(['ativo' => 1])
+            ->orderBy(['id' => SORT_DESC])
+            ->limit(3)
+            ->all();
+
+        return $this->render('index', [
+            'locais' => $locais,
+        ]);
     }
 
     /**

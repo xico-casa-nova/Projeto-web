@@ -2,141 +2,144 @@
 
 declare(strict_types=1);
 
-/** @var yii\web\View $this */
-/** @var yii\bootstrap5\ActiveForm $form */
-/** @var \frontend\models\ContactForm $model */
-
+use frontend\models\ContactForm;
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
-use yii\captcha\Captcha;
 
-$this->title = 'Contact us';
+$model = $model ?? new ContactForm();
+
+$this->title = 'Contactos';
 $this->params['breadcrumbs'][] = $this->title;
-$this->params['meta_description'] = 'Get in touch with us. Send us a message using the contact form.';
-$this->params['meta_keywords'] = 'yii, yii2, contact, support, feedback';
-$htmlIcon = <<<HTML
-{label}<div class="input-group"><span class="input-group-text" aria-hidden="true">%s</span>{input}</div>{error}{hint}
-HTML;
-$labelOptions = ['class' => 'form-label fw-semibold small'];
+$this->params['meta_description'] = 'Entre em contacto com a equipa da EventLink para esclarecer dúvidas ou planear o seu próximo evento.';
+$this->params['meta_keywords'] = 'eventlink, contactos, eventos, espaços, suporte';
+$labelOptions = ['class' => 'form-label fw-semibold small', 'style' => 'color: var(--text-dark);'];
 ?>
-<div class="site-contact d-flex align-items-center justify-content-center py-5">
-    <div class="card border-0 overflow-hidden login-split-card login-split-card-wide">
-        <div class="row g-0">
 
-            <!-- Brand panel -->
-            <div class="col-md-4 d-none d-md-flex login-brand-panel text-white">
-                <div class="d-flex flex-column justify-content-between p-4 p-lg-5 w-100">
-                    <div>
-                        <?= Html::img(
-                            Yii::getAlias('@web/images/yii3_full_white_for_dark.svg'),
-                            [
-                                'alt' => 'Yii Framework',
-                                'class' => 'mb-4',
-                                'height' => 40,
-                            ],
-                        ) ?>
-                    </div>
-                    <div>
-                        <h2 class="fw-bold mb-3 login-brand-title">
-                            Get In<br>Touch
-                        </h2>
-                        <p class="opacity-75 mb-0 login-brand-text">
-                            Have a question or business inquiry? We would love to hear from you.
-                        </p>
+<div class="site-contact py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="card-location d-block">Apoio e Informações</span>
+            <h1 class="display-5 font-serif fw-normal mb-3" style="color: var(--text-dark);">
+                Entre em contacto connosco
+            </h1>
+            <p class="mx-auto mb-0" style="max-width: 620px; color: var(--text-muted);">
+                Estamos disponíveis para ajudar a encontrar o espaço ideal e esclarecer todas as questões sobre o seu evento.
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-sm overflow-hidden rounded-3">
+                    <div class="row g-0">
+                        <div class="col-md-5 text-white d-flex flex-column justify-content-between p-4 p-lg-5" style="background-color: var(--burgundy);">
+                            <div>
+                                <span class="d-block text-uppercase small fw-semibold mb-2" style="letter-spacing: 1.5px; opacity: 0.8;">
+                                    EventLink
+                                </span>
+                                <h2 class="font-serif fw-normal h3 mb-3">
+                                    Planeamos consigo cada detalhe
+                                </h2>
+                                <p class="small mb-4" style="opacity: 0.85; line-height: 1.6;">
+                                    Quer seja um casamento, um evento corporativo ou uma celebração privada, a nossa equipa responde com brevidade.
+                                </p>
+
+                                <div class="text-center my-4">
+                                    <?= Html::img(
+                                        Yii::getAlias('@web/logo.webp'),
+                                        [
+                                            'alt' => 'EventLink',
+                                            'class' => 'img-fluid',
+                                            'style' => 'max-height: 100px;',
+                                        ]
+                                    ) ?>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3 pt-4 border-top border-white border-opacity-25 small">
+                                <div>
+                                    <span class="d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px; opacity: 0.75;">Orçamentos</span>
+                                    <span class="fw-semibold">Simulação gratuita e sem compromisso</span>
+                                </div>
+                                <div>
+                                    <span class="d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px; opacity: 0.75;">Eventos</span>
+                                    <span class="fw-semibold">Casamentos, Corporativo &amp; Celebrações</span>
+                                </div>
+                                <div>
+                                    <span class="d-block text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px; opacity: 0.75;">Catálogo</span>
+                                    <?= Html::a('Explorar espaços disponíveis &rarr;', ['site/espacos'], ['class' => 'text-white fw-semibold text-decoration-none']) ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7 p-4 p-lg-5" style="background-color: var(--card-bg);">
+                            <h3 class="font-serif fw-normal h4 mb-1" style="color: var(--text-dark);">
+                                Envie-nos uma mensagem
+                            </h3>
+                            <p class="small mb-4" style="color: var(--text-muted);">
+                                Preencha o formulário abaixo e entraremos em contacto consigo.
+                            </p>
+
+                            <?php $form = ActiveForm::begin(['id' => 'contact-form']); ?>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <?= $form->field($model, 'name', [
+                                        'options' => ['class' => 'mb-0'],
+                                        'inputOptions' => [
+                                            'class' => 'form-control',
+                                            'placeholder' => 'O seu nome completo',
+                                            'autofocus' => true,
+                                        ],
+                                    ])->label('Nome', $labelOptions) ?>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <?= $form->field($model, 'email', [
+                                        'options' => ['class' => 'mb-0'],
+                                        'inputOptions' => [
+                                            'class' => 'form-control',
+                                            'placeholder' => 'nome@exemplo.pt',
+                                        ],
+                                    ])->label('Email', $labelOptions) ?>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <?= $form->field($model, 'subject', [
+                                    'options' => ['class' => 'mb-0'],
+                                    'inputOptions' => [
+                                        'class' => 'form-control',
+                                        'placeholder' => 'Ex: Pedido de informações sobre reservas',
+                                    ],
+                                ])->label('Assunto', $labelOptions) ?>
+                            </div>
+
+                            <div class="mb-4">
+                                <?= $form->field($model, 'body', [
+                                    'options' => ['class' => 'mb-0'],
+                                    'inputOptions' => [
+                                        'class' => 'form-control',
+                                        'rows' => 4,
+                                        'placeholder' => 'Escreva aqui a sua mensagem...',
+                                    ],
+                                ])->textarea()->label('Mensagem', $labelOptions) ?>
+                            </div>
+
+                            <div class="d-flex justify-content-end pt-3 border-top" style="border-color: rgba(0, 0, 0, 0.05) !important;">
+                                <?= Html::submitButton(
+                                    'Enviar Mensagem',
+                                    [
+                                        'class' => 'btn btn-burgundy px-4 py-2',
+                                        'name' => 'contact-button',
+                                    ]
+                                ) ?>
+                            </div>
+
+                            <?php ActiveForm::end(); ?>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Form panel -->
-            <div class="col-md-8">
-                <div class="p-4 p-lg-5">
-                    <div class="text-center mb-4">
-                        <div class="d-md-none mb-3">
-                            <?= Html::img(
-                                Yii::getAlias('@web/images/yii3_full_black_for_light.svg'),
-                                [
-                                    'alt' => 'Yii Framework',
-                                    'class' => 'login-mobile-logo',
-                                    'height' => 36,
-                                ]
-                            ) ?>
-                        </div>
-                        <h1 class="h3 fw-bold mb-1"><?= Html::encode($this->title) ?></h1>
-                        <p class="text-body-secondary small">Fill out the form below and we will get back to you</p>
-                    </div>
-
-                    <?php $form = ActiveForm::begin(['id' => 'contact-form']); ?>
-
-                    <div class="row">
-                        <div class="col-sm-6 mb-3">
-                            <?= $form->field($model, 'name', [
-                                'options' => ['class' => 'mb-0'],
-                                'template' => sprintf($htmlIcon, '&#128100;'),
-                                'inputOptions' => [
-                                    'class' => 'form-control',
-                                    'placeholder' => 'Name',
-                                    'autofocus' => true,
-                                ],
-                            ])->label('Your Name', $labelOptions) ?>
-                        </div>
-
-                        <div class="col-sm-6 mb-3">
-                            <?= $form->field($model, 'email', [
-                                'options' => ['class' => 'mb-0'],
-                                'template' => sprintf($htmlIcon, '&#9993;'),
-                                'inputOptions' => [
-                                    'class' => 'form-control',
-                                    'placeholder' => 'email@example.com',
-                                ],
-                            ])->label('Your Email', $labelOptions) ?>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <?= $form->field($model, 'subject', [
-                            'options' => ['class' => 'mb-0'],
-                            'template' => sprintf($htmlIcon, '&#128172;'),
-                            'inputOptions' => [
-                                'class' => 'form-control',
-                                'placeholder' => 'Subject',
-                            ],
-                        ])->label('Subject', $labelOptions) ?>
-                    </div>
-
-                    <div class="mb-3">
-                        <?= $form->field($model, 'body', [
-                            'options' => ['class' => 'mb-0'],
-                            'template' => '{label}{input}{error}{hint}',
-                            'inputOptions' => [
-                                'class' => 'form-control',
-                                'placeholder' => 'Your message...',
-                            ],
-                        ])->textarea()->label('Message', $labelOptions) ?>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-3 flex-wrap">
-                        <?= $form->field($model, 'verifyCode', [
-                            'enableLabel' => false,
-                            'options' => ['class' => ''],
-                            'inputOptions' => ['aria-label' => 'Verification code'],
-                        ])->widget(Captcha::class, [
-                            'template' => '<div class="d-flex align-items-center gap-2">{image}{input}</div>',
-                        ]) ?>
-
-                        <?= Html::submitButton(
-                            'Submit',
-                            [
-                                'class' => 'btn login-btn text-white px-4 ms-auto',
-                                'name' => 'contact-button',
-                            ],
-                        ) ?>
-                    </div>
-
-                    <?php ActiveForm::end(); ?>
-
-                </div>
-            </div>
-
         </div>
     </div>
 </div>
