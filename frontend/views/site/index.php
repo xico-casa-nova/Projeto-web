@@ -11,16 +11,18 @@ $this->title = 'EventLink - A sua festa merece um lugar à altura';
 $this->params['meta_description'] = 'EventLink é a sua plataforma de referência para encontrar propriedades exclusivas para festas, casamentos e eventos. Descubra locais únicos com preços por pessoa e serviços personalizados, a partir de 45,00 € por convidado. Explore as nossas propriedades e torne o seu evento inesquecível.';
 $this->params['meta_keywords'] = 'yii, yii2, php, framework, web application, high-performance';
 ?>
+<!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="col-lg-7 text-white">
+                <span class="hero-subtitle d-block mb-3">FESTAS &bull; CASAMENTOS &bull; EVENTOS</span>
+                <h1 class="hero-title font-serif mb-4">A melhor empresa de gestão de eventos do Mundo e talvez de Leiria</h1>
+                <p class="hero-description mb-4">
+                    Eventos caros que lixe <br> A partir de 45€ por pessoa!
+                </p>
+                <a href="#propriedades" class="btn btn-burgundy">Ver propriedades</a>
+            </div>
 
-<section class="hero-section">
-    <div class="container">
-        <div class="col-lg-7 text-white">
-            <span class="hero-subtitle d-block mb-3">FESTAS &bull; CASAMENTOS &bull; EVENTOS</span>
-            <h1 class="hero-title font-serif mb-4">A sua festa merece um lugar à altura.</h1>
-            <p class="hero-description mb-4">
-                Propriedades exclusivas da EventLink, com preço por pessoa e serviços à medida. A partir de 45,00 € por convidado.
-            </p>
-            <a href="#propriedades" class="btn btn-burgundy">Ver propriedades</a>
         </div>
     </div>
 </section>

@@ -20,18 +20,182 @@ body {
   font-family: "Playfair Display", serif;
 }
 
-/* Header / Navbar Customizado */
+/* Header / Navbar Customizado (WCAG AAA) */
 .navbar-custom {
-  background-color: rgba(250, 247, 242, 0.95);
+  background-color: rgba(252, 250, 247, 0.97);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid rgba(31, 25, 22, 0.12);
+  min-height: 68px;
 }
 
-.brand-logo {
+.brand-logo,
+.brand-logo:hover,
+.brand-logo:focus-visible {
   color: var(--burgundy);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.navbar-custom .nav-link {
+  color: var(--text-dark);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+  color: var(--burgundy);
+  background-color: var(--bg-color);
+}
+
+.navbar-custom .nav-link.active {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.navbar-toggler-custom {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--burgundy);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+}
+
+.navbar-toggler-custom .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%237a2222' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.btn.btn-outline-burgundy {
+  color: var(--burgundy);
+  border: 2px solid var(--burgundy);
+  background-color: transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn.btn-outline-burgundy:hover,
+.btn.btn-outline-burgundy:focus-visible {
+  background-color: var(--burgundy);
+  color: #ffffff;
+}
+
+.nav-cta {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Foco acessível WCAG AAA */
+.navbar-custom a:focus-visible,
+.navbar-custom button:focus-visible,
+.mobile-sidebar a:focus-visible,
+.mobile-sidebar button:focus-visible {
+  outline: 3px solid var(--burgundy);
+  outline-offset: 2px;
+}
+
+/* Sidebar Mobile (Offcanvas) */
+.mobile-sidebar {
+  background-color: var(--card-bg);
+  color: var(--text-dark);
+  width: 290px !important;
+  border-right: 1px solid rgba(31, 25, 22, 0.14);
+}
+
+.mobile-sidebar-header {
+  background-color: var(--bg-color);
+  border-bottom: 1px solid rgba(31, 25, 22, 0.12);
+  padding: 1rem 1.25rem;
+}
+
+.mobile-sidebar-header .btn-close {
+  min-width: 44px;
+  min-height: 44px;
+  opacity: 1;
+}
+
+.mobile-sidebar-body {
+  padding: 1rem 0.75rem;
+}
+
+.mobile-sidebar-nav {
+  gap: 0.35rem;
+}
+
+.mobile-sidebar-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  color: var(--text-dark);
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mobile-sidebar-nav .nav-icon {
+  flex-shrink: 0;
+  color: var(--burgundy);
+}
+
+.mobile-sidebar-nav .nav-link:hover,
+.mobile-sidebar-nav .nav-link.active {
+  background-color: var(--bg-color);
+  color: var(--burgundy);
+}
+
+.mobile-sidebar-nav .nav-link.active {
+  border-left: 4px solid var(--burgundy);
+  padding-left: calc(1rem - 4px);
+}
+
+.mobile-sidebar-nav .sidebar-link-cta {
+  margin-top: 0.5rem;
+  background-color: var(--burgundy);
+  color: #ffffff;
+}
+
+.mobile-sidebar-nav .sidebar-link-cta .nav-icon {
+  color: #ffffff;
+}
+
+.mobile-sidebar-nav .sidebar-link-cta:hover,
+.mobile-sidebar-nav .sidebar-link-cta:focus-visible {
+  background-color: var(--burgundy-hover);
+  color: #ffffff;
+}
+
+.mobile-sidebar-nav .sidebar-link-logout {
+  margin-top: 0.5rem;
+  border: 2px solid var(--burgundy);
+  color: var(--burgundy);
+}
+
+.mobile-sidebar-nav .sidebar-link-logout:hover,
+.mobile-sidebar-nav .sidebar-link-logout:focus-visible {
+  background-color: var(--burgundy);
+  color: #ffffff;
+}
+
+.mobile-sidebar-nav .sidebar-link-logout:hover .nav-icon,
+.mobile-sidebar-nav .sidebar-link-logout:focus-visible .nav-icon {
+  color: #ffffff;
 }
 
 /* Botões com a cor Borgonha da marca */
@@ -171,4 +335,75 @@ body {
 
 .link-burgundy:hover {
   text-decoration: underline;
+}
+
+/* Footer Customizado (WCAG AAA) */
+.site-footer {
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  border-top: 2px solid rgba(122, 34, 34, 0.18);
+}
+
+.footer-brand,
+.footer-brand:hover,
+.footer-brand:focus-visible {
+  color: var(--burgundy);
+  font-size: 1.4rem;
+  text-decoration: none;
+  min-height: 44px;
+}
+
+.footer-description {
+  color: var(--text-dark);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 380px;
+}
+
+.footer-heading {
+  color: var(--burgundy);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.75rem;
+}
+
+.footer-links li {
+  margin-bottom: 0.15rem;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.25rem 0;
+  color: var(--text-dark);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+  color: var(--burgundy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.site-footer a:focus-visible {
+  outline: 3px solid var(--burgundy);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.footer-bottom {
+  background-color: var(--card-bg);
+  border-top: 1px solid rgba(31, 25, 22, 0.12);
+}
+
+.footer-copy {
+  color: var(--text-dark);
+  font-size: 0.9rem;
 }

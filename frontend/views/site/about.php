@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 $this->title = 'Sobre Nós';
 $this->params['breadcrumbs'][] = $this->title;
@@ -23,8 +24,8 @@ $this->params['meta_keywords'] = 'eventlink, eventos, espaços, festas, reservas
                 Seja um casamento, um aniversário, uma conferência empresarial ou um jantar privado, reunimos numa única plataforma a reserva do espaço, a escolha de serviços complementares e uma gestão transparente de todo o processo.
             </p>
             <div class="d-flex flex-wrap gap-3">
-                <?= Html::a('Explorar Espaços', ['/local/index'], ['class' => 'btn btn-primary btn-lg px-4']) ?>
-                <?= Html::a('Fale Connosco', ['/site/contact'], ['class' => 'btn btn-outline-secondary btn-lg px-4']) ?>
+                <?= Html::a('Explorar espaços', ['index'], ['class' => 'btn btn-outline-primary btn-lg px-4']) ?>
+                <?= Html::a('Fale Connosco', ['contact'], ['class' => 'btn btn-outline-secondary btn-lg px-4']) ?>
             </div>
         </div>
 
