@@ -19,11 +19,10 @@ class ModuleAPI extends \yii\base\Module
     {
         parent::init();
 
-        \Yii::$app->user->enableSession = false; // 1 - desativa a sessão para a API
+        \Yii::$app->user->enableSession = false; 
 
-        \Yii::$app->response->on(\yii\web\Response::EVENT_BEFORE_SEND, function ($event) { //força o formato JSON
+        \Yii::$app->response->on(\yii\web\Response::EVENT_BEFORE_SEND, function ($event) { 
             $event->sender->format = \yii\web\Response::FORMAT_JSON;
         });
-    }         
-      
+    }
 }
