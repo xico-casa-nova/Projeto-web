@@ -23,7 +23,8 @@ AppAsset::register($this);
     
     <?php $this->registerCsrfMetaTags() ?>
     <?php $this->head() ?>
-    <icon rel="icon" href="<?= Yii::$app->request->baseUrl ?>/logo.webp" type="image/x-icon">
+    <link rel="icon" href="<?= Yii::$app->request->baseUrl ?>/logo.webp" type="image/webp">
+    <link rel="shortcut icon" href="<?= Yii::$app->request->baseUrl ?>/logo.webp" type="image/webp">
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     

@@ -219,6 +219,44 @@ class SiteController extends Controller
     }
 
     /**
+     * Exibe os detalhes de um espaço específico.
+     */
+    public function actionEspacoDetalhe(int $id): string
+    {
+        $local = Local::find()
+            ->with(['localFotos' => static function ($query): void {
+                $query->orderBy(['ordem' => SORT_ASC]);
+            }])
+            ->where(['id' => $id, 'ativo' => 1])
+            ->one();
+
+        if ($local === null) {
+            throw new \yii\web\NotFoundHttpException('Espaço não encontrado.');
+        }
+
+        $reservaModel = new \common\models\Evento();
+        $reservaModel->local_id = $local->id;
+
+        $tiposEvento = \yii\helpers\ArrayHelper::map(
+            \common\models\TipoEvento::find()->orderBy(['nome' => SORT_ASC])->all(),
+            'id',
+            'nome'
+        );
+
+        $servicosExtra = \common\models\Produto::find()
+            ->where(['ativo' => 1])
+            ->orderBy(['categoria' => SORT_ASC, 'nome' => SORT_ASC])
+            ->all();
+
+        return $this->render('espaco-detalhe', [
+            'local' => $local,
+            'reservaModel' => $reservaModel,
+            'tiposEvento' => $tiposEvento,
+            'servicosExtra' => $servicosExtra,
+        ]);
+    }
+
+    /**
      * Signs user up.
      *
      * @return string|Response

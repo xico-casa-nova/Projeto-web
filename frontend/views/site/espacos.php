@@ -98,11 +98,16 @@ $this->params['meta_description'] = 'Explore os espaços disponíveis na EventLi
                                 </p>
                             </div>
 
-                            <div class="card-price d-flex justify-content-between align-items-baseline">
-                                <div>
-                                    <?= Yii::$app->formatter->asCurrency($local->preco_aluguer_base, 'EUR') ?> <span>&bull; até <?= Html::encode((string)$local->capacidade_total) ?></span>
+                            <div class="card-price">
+                                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                    <div>
+                                        <?= Yii::$app->formatter->asCurrency($local->preco_aluguer_base, 'EUR') ?> <span>&bull; até <?= Html::encode((string)$local->capacidade_total) ?></span>
+                                    </div>
                                 </div>
-                                <?= Html::a('Ver detalhes &rarr;', ['site/espaco-detalhe', 'id' => $local->id], ['class' => 'link-burgundy']) ?>
+                                <?= Html::a('Ver espaço', ['site/espaco-detalhe', 'id' => $local->id], [
+                                    'class' => 'btn btn-burgundy w-100',
+                                    'style' => 'min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;',
+                                ]) ?>
                             </div>
                         </div>
                     </div>
