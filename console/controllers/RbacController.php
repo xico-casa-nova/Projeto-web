@@ -24,30 +24,21 @@ class RbacController extends Controller
 
         $this->stdout("A limpar definições RBAC antigas...\n", Console::FG_YELLOW);
         $auth->removeAll();
-
-        // 1. Regras (Rules)
         $this->stdout("A registar regras...\n");
         $ownEventRule = new OwnEventRule();
         $pendingRequestRule = new PendingEventRequestRule();
         $auth->add($ownEventRule);
         $auth->add($pendingRequestRule);
-
-        // 2. Permissões Granulares (CRUD por entidade)
         $this->stdout("A criar permissões granulares...\n");
         $permissions = [
-            // Utilizadores
             'createUser'    => 'Criar utilizadores',
             'viewUser'      => 'Visualizar utilizadores',
             'updateUser'    => 'Editar utilizadores',
             'deleteUser'    => 'Eliminar/desativar utilizadores',
-
-            // Locais
             'createLocal'   => 'Criar locais',
             'viewLocal'     => 'Visualizar locais',
             'updateLocal'   => 'Editar locais',
             'deleteLocal'   => 'Eliminar locais',
-
-            // Eventos
             'createEvent'         => 'Criar pedidos de eventos',
             'viewOwnEvents'       => 'Ver os próprios eventos',
             'viewEventRequests'   => 'Ver pedidos de eventos pendentes',
@@ -55,13 +46,9 @@ class RbacController extends Controller
             'rejectEventRequest'  => 'Recusar pedidos de eventos pendentes',
             'updateEvent'         => 'Editar eventos',
             'deleteEvent'         => 'Eliminar eventos',
-
-            // Produtos / Faturas
             'manageProducts' => 'Gerir produtos e catálogo',
             'viewInvoices'   => 'Visualizar faturas',
             'manageInvoices' => 'Emitir e gerir faturas',
-
-            // Sistema / RBAC
             'accessBackend' => 'Aceder à área de administração (Back-office)',
             'manageRbac'    => 'Gerir roles, regras e permissões do sistema',
         ];
@@ -80,8 +67,6 @@ class RbacController extends Controller
             $auth->add($perm);
             $p[$name] = $perm;
         }
-
-        // Permissões agregadas/agrupadas úteis para regras de controladores
         $manageUsers = $auth->createPermission('manageUsers');
         $manageUsers->description = 'Gestão completa de utilizadores';
         $auth->add($manageUsers);
@@ -97,19 +82,13 @@ class RbacController extends Controller
         $auth->addChild($manageLocations, $p['viewLocal']);
         $auth->addChild($manageLocations, $p['updateLocal']);
         $auth->addChild($manageLocations, $p['deleteLocal']);
-
-        // 3. Roles e Atribuições
         $this->stdout("A configurar roles e heranças...\n");
-
-        // Role: USER (Front-office)
         $user = $auth->createRole('user');
         $user->description = 'Cliente / Utilizador normal do Front-office';
         $auth->add($user);
         $auth->addChild($user, $p['createEvent']);
         $auth->addChild($user, $p['viewOwnEvents']);
         $auth->addChild($user, $p['viewLocal']);
-
-        // Role: GESTOR (Back-office operacional)
         $gestor = $auth->createRole('gestor');
         $gestor->description = 'Gestor de eventos e conteúdos';
         $auth->add($gestor);
@@ -120,8 +99,6 @@ class RbacController extends Controller
         $auth->addChild($gestor, $manageLocations);
         $auth->addChild($gestor, $p['manageProducts']);
         $auth->addChild($gestor, $p['viewInvoices']);
-
-        // Role: ADMIN (Back-office total)
         $admin = $auth->createRole('admin');
         $admin->description = 'Administrador do sistema com acesso total';
         $auth->add($admin);
