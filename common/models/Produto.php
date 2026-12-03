@@ -17,6 +17,8 @@ use yii\db\ActiveRecord;
  * @property int $ativo
  * @property string|null $criado_em
  *
+ * @property EventoProduto[] $eventoProdutos
+ * @property Evento[] $eventos
  * @property FaturaLinha[] $faturaLinhas
  */
 class Produto extends ActiveRecord
@@ -78,6 +80,27 @@ class Produto extends ActiveRecord
     }
 
     /**
+     * Gets query for [[EventoProdutos]].
+     *
+     * @return ActiveQuery
+     */
+    public function getEventoProdutos(): ActiveQuery
+    {
+        return $this->hasMany(EventoProduto::class, ['produto_id' => 'id']);
+    }
+
+    /**
+     * Gets query for [[Eventos]].
+     *
+     * @return ActiveQuery
+     */
+    public function getEventos(): ActiveQuery
+    {
+        return $this->hasMany(Evento::class, ['id' => 'evento_id'])
+            ->viaTable('{{%evento_produtos}}', ['produto_id' => 'id']);
+    }
+
+    /**
      * Gets query for [[FaturaLinhas]].
      *
      * @return ActiveQuery
@@ -114,4 +137,3 @@ class Produto extends ActiveRecord
         ];
     }
 }
-

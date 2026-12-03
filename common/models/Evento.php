@@ -25,8 +25,10 @@ use yii\db\ActiveRecord;
  * @property string|null $atualizado_em
  *
  * @property User $cliente
+ * @property EventoProduto[] $eventoProdutos
  * @property Fatura[] $faturas
  * @property Local $local
+ * @property Produto[] $produtos
  * @property TipoEvento $tipoEvento
  */
 class Evento extends ActiveRecord
@@ -106,6 +108,16 @@ class Evento extends ActiveRecord
     }
 
     /**
+     * Gets query for [[EventoProdutos]].
+     *
+     * @return ActiveQuery
+     */
+    public function getEventoProdutos(): ActiveQuery
+    {
+        return $this->hasMany(EventoProduto::class, ['evento_id' => 'id']);
+    }
+
+    /**
      * Gets query for [[Faturas]].
      *
      * @return ActiveQuery
@@ -123,6 +135,17 @@ class Evento extends ActiveRecord
     public function getLocal(): ActiveQuery
     {
         return $this->hasOne(Local::class, ['id' => 'local_id']);
+    }
+
+    /**
+     * Gets query for [[Produtos]].
+     *
+     * @return ActiveQuery
+     */
+    public function getProdutos(): ActiveQuery
+    {
+        return $this->hasMany(Produto::class, ['id' => 'produto_id'])
+            ->viaTable('{{%evento_produtos}}', ['evento_id' => 'id']);
     }
 
     /**
@@ -208,4 +231,3 @@ class Evento extends ActiveRecord
         $this->estado = self::ESTADO_CANCELADO;
     }
 }
-
