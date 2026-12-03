@@ -36,12 +36,12 @@ class LocalController extends ActiveController
             return;
         }
         if (in_array($action, ['create', 'update'], true)) {
-            if (!$identity->isAdmin() && !Yii::$app->user->can('manageLocations')) {
+            if (!Yii::$app->user->can('manageLocations')) {
                 throw new ForbiddenHttpException('Permissões insuficientes!');
             }
         }
         if ($action === 'delete') {
-            if (!$identity->isAdmin()) {
+            if (!Yii::$app->user->can('manageLocations')) {
                 throw new ForbiddenHttpException('Permissões insuficientes!');
             }
         }
