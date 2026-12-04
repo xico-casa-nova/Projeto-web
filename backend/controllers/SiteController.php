@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace backend\controllers;
 
 use common\models\LoginForm;
+use common\models\Local;
+use common\models\User;
 use Yii;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -70,8 +72,25 @@ class SiteController extends Controller
      */
     public function actionIndex(): string
     {
-        return $this->render('index');
+        $totalLocais = Local::find()->count();
+        $locaisAtivos = Local::find()->where(['ativo' => 1])->count();
+        $totalUtilizadores = User::find()->count();
+        $capacidadeTotal = (int) Local::find()->where(['ativo' => 1])->sum('capacidade_total');
+
+        $ultimosLocais = Local::find()
+            ->orderBy(['id' => SORT_DESC])
+            ->limit(5)
+            ->all();
+
+        return $this->render('index', [
+            'totalLocais' => $totalLocais,
+            'locaisAtivos' => $locaisAtivos,
+            'totalUtilizadores' => $totalUtilizadores,
+            'capacidadeTotal' => $capacidadeTotal,
+            'ultimosLocais' => $ultimosLocais,
+        ]);
     }
+
 
     /**
      * Login action.

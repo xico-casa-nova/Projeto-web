@@ -50,6 +50,23 @@ body {
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
+.form-check-input.checkbox-burgundy:checked,
+.form-check-input.checkbox-burgundy.is-valid:checked {
+    background-color: #722423;
+    border-color: #722423;
+}
+
+.form-check-input.checkbox-burgundy:focus,
+.form-check-input.checkbox-burgundy.is-valid:focus {
+    border-color: #722423;
+    box-shadow: 0 0 0 0.25rem rgba(114, 36, 35, 0.25);
+}
+
+.form-check-input.checkbox-burgundy.is-valid ~ .form-check-label {
+    color: var(--text-dark);
+}
+
+
 .navbar-custom .nav-link:hover,
 .navbar-custom .nav-link.active {
   color: var(--burgundy);

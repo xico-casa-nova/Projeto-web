@@ -44,7 +44,7 @@ $labelOptions = ['class' => 'form-label fw-semibold small', 'style' => 'color: v
 
                                 <div class="text-center my-4">
                                     <?= Html::img(
-                                        Yii::getAlias('@web/logo.webp'),
+                                        Yii::getAlias('@web/logo2.webp'),
                                         [
                                             'alt' => 'EventLink',
                                             'class' => 'img-fluid',
@@ -105,8 +105,10 @@ $labelOptions = ['class' => 'form-label fw-semibold small', 'style' => 'color: v
                             <div class="mb-4">
                                 <?= $form->field($model, 'rememberMe')->checkbox([
                                     'label' => 'Manter sessão iniciada',
+                                    'class' => 'form-check-input checkbox-burgundy',
                                 ]) ?>
                             </div>
+
 
                             <div class="d-grid mb-3">
                                 <?= Html::submitButton(
