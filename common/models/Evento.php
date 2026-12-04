@@ -230,4 +230,43 @@ class Evento extends ActiveRecord
     {
         $this->estado = self::ESTADO_CANCELADO;
     }
+
+    /**
+     * Calcula a estimativa de preço do evento (espaço + serviços extra + taxas).
+     *
+     * @return array{preco_espaco: float, total_servicos: float, taxa_organizacao: float, taxa_plataforma: float, total: float}
+     */
+    public function calcularEstimativa(): array
+    {
+        $precoEspaco = (float) ($this->local->preco_aluguer_base ?? 0.0);
+        $convidados = max(0, (int) $this->num_estimado_pessoas);
+        $totalServicos = 0.0;
+
+        foreach ($this->eventoProdutos as $ep) {
+            $produto = $ep->produto;
+            if ($produto === null) {
+                continue;
+            }
+            $preco = (float) $produto->preco;
+            if ($produto->tipo_cobranca === Produto::TIPO_COBRANCA_POR_PESSOA) {
+                $totalServicos += $preco * ($convidados > 0 ? $convidados : 1);
+            } else {
+                $totalServicos += $preco;
+            }
+        }
+
+        $taxaOrganizacao = (float) ($this->taxa_fixa_organizacao ?? 100.0);
+        $percentualPlataforma = (float) ($this->taxa_plataforma_percentual ?? 5.0);
+        $subtotal = $precoEspaco + $totalServicos + $taxaOrganizacao;
+        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);
+        $total = round($subtotal + $taxaPlataforma, 2);
+
+        return [
+            'preco_espaco' => round($precoEspaco, 2),
+            'total_servicos' => round($totalServicos, 2),
+            'taxa_organizacao' => round($taxaOrganizacao, 2),
+            'taxa_plataforma' => $taxaPlataforma,
+            'total' => $total,
+        ];
+    }
 }

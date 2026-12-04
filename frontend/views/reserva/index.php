@@ -34,6 +34,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <?php
                 $local = $reserva->local;
                 $fotoCapa = $local?->foto_capa_url ?: ($local?->localFotos[0]->foto_url ?? null);
+                $estimativa = $reserva->calcularEstimativa();
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <article class="card h-100 border-0 shadow-sm overflow-hidden" style="background-color: var(--card-bg); border-radius: 12px;">
@@ -74,12 +75,33 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?php endif; ?>
                             </ul>
 
+                            <?php if (!empty($reserva->eventoProdutos)): ?>
+                                <div class="p-3 rounded-2 small mb-3" style="background-color: var(--bg-color); color: var(--text-dark);">
+                                    <strong class="d-block mb-1" style="color: var(--burgundy);">Serviços Extra:</strong>
+                                    <ul class="list-unstyled mb-0">
+                                        <?php foreach ($reserva->eventoProdutos as $ep): ?>
+                                            <li class="d-flex justify-content-between gap-2">
+                                                <span><?= Html::encode($ep->produto->nome ?? 'Serviço') ?></span>
+                                                <strong style="color: var(--burgundy);"><?= $ep->produto ? Yii::$app->formatter->asCurrency($ep->produto->preco, 'EUR') : '' ?></strong>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+
                             <?php if (!empty($reserva->descricao)): ?>
                                 <div class="p-3 rounded-2 small mb-3" style="background-color: var(--bg-color); color: var(--text-dark);">
-                                    <strong class="d-block mb-1" style="color: var(--burgundy);">Detalhes &amp; Serviços Extra:</strong>
+                                    <strong class="d-block mb-1" style="color: var(--burgundy);">Notas:</strong>
                                     <?= nl2br(Html::encode($reserva->descricao)) ?>
                                 </div>
                             <?php endif; ?>
+
+                            <div class="p-3 rounded-2 small mb-3 d-flex justify-content-between align-items-center" style="background-color: var(--bg-color); border: 1px solid var(--burgundy); color: var(--text-dark);">
+                                <strong>Total Estimado:</strong>
+                                <span class="fs-6 fw-bold" style="color: var(--burgundy);">
+                                    <?= Yii::$app->formatter->asCurrency($estimativa['total'], 'EUR') ?>
+                                </span>
+                            </div>
 
                             <?php if (!empty($reserva->criado_em)): ?>
                                 <p class="small mb-0 mt-auto pt-2" style="border-top: 1px solid rgba(31, 25, 22, 0.1); color: var(--text-dark);">

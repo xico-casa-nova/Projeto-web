@@ -2,7 +2,8 @@
 
 namespace common\models;
 
-use Yii;
+use yii\db\ActiveQuery;
+use yii\db\ActiveRecord;
 
 /**
  * This is the model class for table "evento_produtos".
@@ -10,82 +11,59 @@ use Yii;
  * @property int $id
  * @property int $evento_id
  * @property int $produto_id
- * @property int $quantidade
- * @property float $preco_unitario
- * @property float $subtotal
- * @property string|null $observacoes
- * @property string|null $criado_em
  *
- * @property Eventos $evento
- * @property Produtos $produto
+ * @property Evento $evento
+ * @property Produto $produto
  */
-class EventoProduto extends \yii\db\ActiveRecord
+class EventoProduto extends ActiveRecord
 {
-
-
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
+    public static function tableName(): string
     {
-        return 'evento_produtos';
+        return '{{%evento_produtos}}';
     }
 
     /**
      * {@inheritdoc}
      */
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['observacoes'], 'default', 'value' => null],
-            [['quantidade'], 'default', 'value' => 1],
-            [['subtotal'], 'default', 'value' => 0.00],
             [['evento_id', 'produto_id'], 'required'],
-            [['evento_id', 'produto_id', 'quantidade'], 'integer'],
-            [['preco_unitario', 'subtotal'], 'number'],
-            [['criado_em'], 'safe'],
-            [['observacoes'], 'string', 'max' => 255],
+            [['evento_id', 'produto_id'], 'integer'],
             [['evento_id', 'produto_id'], 'unique', 'targetAttribute' => ['evento_id', 'produto_id']],
-            [['evento_id'], 'exist', 'skipOnError' => true, 'targetClass' => Eventos::class, 'targetAttribute' => ['evento_id' => 'id']],
-            [['produto_id'], 'exist', 'skipOnError' => true, 'targetClass' => Produtos::class, 'targetAttribute' => ['produto_id' => 'id']],
+            [['evento_id'], 'exist', 'skipOnError' => true, 'targetClass' => Evento::class, 'targetAttribute' => ['evento_id' => 'id']],
+            [['produto_id'], 'exist', 'skipOnError' => true, 'targetClass' => Produto::class, 'targetAttribute' => ['produto_id' => 'id']],
         ];
     }
 
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
             'evento_id' => 'Evento ID',
             'produto_id' => 'Produto ID',
-            'quantidade' => 'Quantidade',
-            'preco_unitario' => 'Preco Unitario',
-            'subtotal' => 'Subtotal',
-            'observacoes' => 'Observacoes',
-            'criado_em' => 'Criado Em',
         ];
     }
 
     /**
      * Gets query for [[Evento]].
-     *
-     * @return \yii\db\ActiveQuery
      */
-    public function getEvento()
+    public function getEvento(): ActiveQuery
     {
-        return $this->hasOne(Eventos::class, ['id' => 'evento_id']);
+        return $this->hasOne(Evento::class, ['id' => 'evento_id']);
     }
 
     /**
      * Gets query for [[Produto]].
-     *
-     * @return \yii\db\ActiveQuery
      */
-    public function getProduto()
+    public function getProduto(): ActiveQuery
     {
-        return $this->hasOne(Produtos::class, ['id' => 'produto_id']);
+        return $this->hasOne(Produto::class, ['id' => 'produto_id']);
     }
-
 }

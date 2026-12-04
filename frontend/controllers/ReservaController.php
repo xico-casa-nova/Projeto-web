@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace frontend\controllers;
 
 use common\models\Evento;
+use common\models\EventoProduto;
 use common\models\Local;
 use common\models\Produto;
 use common\models\TipoEvento;
@@ -41,7 +42,7 @@ class ReservaController extends Controller
     public function actionIndex(): string
     {
         $reservas = Evento::find()
-            ->with(['local.localFotos', 'tipoEvento'])
+            ->with(['local.localFotos', 'tipoEvento', 'eventoProdutos.produto'])
             ->where(['cliente_id' => Yii::$app->user->id])
             ->orderBy(['criado_em' => SORT_DESC])
             ->all();
@@ -77,28 +78,35 @@ class ReservaController extends Controller
             }
 
             $servicosIds = Yii::$app->request->post('servicos_extra', []);
-            if (is_array($servicosIds) && !empty($servicosIds)) {
-                $servicos = Produto::find()
-                    ->where(['id' => array_map('intval', $servicosIds), 'ativo' => 1])
-                    ->all();
-                if (!empty($servicos)) {
-                    $linhas = array_map(
-                        static fn(Produto $p): string => '- ' . $p->nome . ' (' . Yii::$app->formatter->asCurrency($p->preco, 'EUR') . ')',
-                        $servicos
-                    );
-                    $blocoServicos = "Serviços extra selecionados:\n" . implode("\n", $linhas);
-                    $model->descricao = trim(($model->descricao ? $model->descricao . "\n\n" : '') . $blocoServicos);
-                }
-            }
+            $transaction = Yii::$app->db->beginTransaction();
+            try {
+                if ($model->save()) {
+                    if (is_array($servicosIds) && !empty($servicosIds)) {
+                        $servicos = Produto::find()
+                            ->where(['id' => array_map('intval', $servicosIds), 'ativo' => 1])
+                            ->all();
 
-            if ($model->save()) {
-                Yii::$app->session->setFlash('success', 'Reserva submetida com sucesso! Aguarde confirmação.');
-                return $this->redirect(['index']);
+                        foreach ($servicos as $servico) {
+                            $ep = new EventoProduto();
+                            $ep->evento_id = $model->id;
+                            $ep->produto_id = $servico->id;
+                            $ep->save(false);
+                        }
+                    }
+
+                    $transaction->commit();
+                    return $this->redirect(['index']);
+                }
+                $transaction->rollBack();
+            } catch (\Throwable $e) {
+                if ($transaction->isActive) {
+                    $transaction->rollBack();
+                }
+                throw $e;
             }
         }
 
         if (empty($model->local_id)) {
-            Yii::$app->session->setFlash('info', 'Selecione primeiro um espaço para efetuar a reserva.');
             return $this->redirect(['/site/espacos']);
         }
 

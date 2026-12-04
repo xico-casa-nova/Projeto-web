@@ -28,11 +28,12 @@ body {
   min-height: 68px;
 }
 
-.brand-logo,
-.brand-logo:hover,
-.brand-logo:focus-visible {
+.navbar-custom .brand-logo,
+.navbar-custom .brand-logo:hover,
+.navbar-custom .brand-logo:focus-visible {
   color: var(--burgundy);
   font-size: 1.4rem;
+  line-height: 1.2;
   font-weight: 700;
   text-decoration: none;
 }
