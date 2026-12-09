@@ -1,5 +1,7 @@
 <?php
+
 use yii\helpers\Html;
+use common\models\User;
 
 /* @var $this \yii\web\View */
 /* @var $content string */
@@ -34,7 +36,7 @@ use yii\helpers\Html;
                                     <a href="#">
                                         <div class="pull-left">
                                             <img src="<?= $directoryAsset ?>/img/user2-160x160.jpg" class="img-circle"
-                                                 alt="User Image"/>
+                                                alt="User Image" />
                                         </div>
                                         <h4>
                                             Support Team
@@ -48,7 +50,7 @@ use yii\helpers\Html;
                                     <a href="#">
                                         <div class="pull-left">
                                             <img src="<?= $directoryAsset ?>/img/user3-128x128.jpg" class="img-circle"
-                                                 alt="user image"/>
+                                                alt="user image" />
                                         </div>
                                         <h4>
                                             AdminLTE Design Team
@@ -61,7 +63,7 @@ use yii\helpers\Html;
                                     <a href="#">
                                         <div class="pull-left">
                                             <img src="<?= $directoryAsset ?>/img/user4-128x128.jpg" class="img-circle"
-                                                 alt="user image"/>
+                                                alt="user image" />
                                         </div>
                                         <h4>
                                             Developers
@@ -74,7 +76,7 @@ use yii\helpers\Html;
                                     <a href="#">
                                         <div class="pull-left">
                                             <img src="<?= $directoryAsset ?>/img/user3-128x128.jpg" class="img-circle"
-                                                 alt="user image"/>
+                                                alt="user image" />
                                         </div>
                                         <h4>
                                             Sales Department
@@ -87,7 +89,7 @@ use yii\helpers\Html;
                                     <a href="#">
                                         <div class="pull-left">
                                             <img src="<?= $directoryAsset ?>/img/user4-128x128.jpg" class="img-circle"
-                                                 alt="user image"/>
+                                                alt="user image" />
                                         </div>
                                         <h4>
                                             Reviewers
@@ -162,8 +164,8 @@ use yii\helpers\Html;
                                         </h3>
                                         <div class="progress xs">
                                             <div class="progress-bar progress-bar-aqua" style="width: 20%"
-                                                 role="progressbar" aria-valuenow="20" aria-valuemin="0"
-                                                 aria-valuemax="100">
+                                                role="progressbar" aria-valuenow="20" aria-valuemin="0"
+                                                aria-valuemax="100">
                                                 <span class="sr-only">20% Complete</span>
                                             </div>
                                         </div>
@@ -178,8 +180,8 @@ use yii\helpers\Html;
                                         </h3>
                                         <div class="progress xs">
                                             <div class="progress-bar progress-bar-green" style="width: 40%"
-                                                 role="progressbar" aria-valuenow="20" aria-valuemin="0"
-                                                 aria-valuemax="100">
+                                                role="progressbar" aria-valuenow="20" aria-valuemin="0"
+                                                aria-valuemax="100">
                                                 <span class="sr-only">40% Complete</span>
                                             </div>
                                         </div>
@@ -194,8 +196,8 @@ use yii\helpers\Html;
                                         </h3>
                                         <div class="progress xs">
                                             <div class="progress-bar progress-bar-red" style="width: 60%"
-                                                 role="progressbar" aria-valuenow="20" aria-valuemin="0"
-                                                 aria-valuemax="100">
+                                                role="progressbar" aria-valuenow="20" aria-valuemin="0"
+                                                aria-valuemax="100">
                                                 <span class="sr-only">60% Complete</span>
                                             </div>
                                         </div>
@@ -210,8 +212,8 @@ use yii\helpers\Html;
                                         </h3>
                                         <div class="progress xs">
                                             <div class="progress-bar progress-bar-yellow" style="width: 80%"
-                                                 role="progressbar" aria-valuenow="20" aria-valuemin="0"
-                                                 aria-valuemax="100">
+                                                role="progressbar" aria-valuenow="20" aria-valuemin="0"
+                                                aria-valuemax="100">
                                                 <span class="sr-only">80% Complete</span>
                                             </div>
                                         </div>
@@ -229,18 +231,21 @@ use yii\helpers\Html;
 
                 <li class="dropdown user user-menu">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <img src="<?= $directoryAsset ?>/img/user2-160x160.jpg" class="user-image" alt="User Image"/>
-                        <span class="hidden-xs">Alexander Pierce</span>
+                        <i class="fa fa-user-circle" style="font-size: 20px; margin-right: 5px; vertical-align: middle;"></i>
+                        <span class="hidden-xs"><?= Html::encode(Yii::$app->user->identity->username ?? 'Convidado') ?></span>
                     </a>
                     <ul class="dropdown-menu">
                         <!-- User image -->
                         <li class="user-header">
-                            <img src="<?= $directoryAsset ?>/img/user2-160x160.jpg" class="img-circle"
-                                 alt="User Image"/>
+                            <div style="width: 90px; height: 90px; border-radius: 50%; background-color: rgba(255, 255, 255, 0.2); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 48px; margin: 0 auto;">
+                                <i class="fa fa-user"></i>
+                            </div>
 
                             <p>
-                                Alexander Pierce - Web Developer
-                                <small>Member since Nov. 2012</small>
+                                <span><?= Html::encode(Yii::$app->user->identity->username ?? 'Convidado') ?></span>
+                                -
+                                <span><?= Html::encode(Yii::$app->user->identity->role ?? 'Convidado') ?></span>
+                                <small>EventLink</small>
                             </p>
                         </li>
                         <!-- Menu Body -->

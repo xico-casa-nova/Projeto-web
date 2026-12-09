@@ -21,18 +21,33 @@ $this->params['breadcrumbs'][] = $this->title;
         <?= Html::a('Create Local', ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-
-            'id',
+            [
+                'header' => 'Ordem',
+                'class' => 'yii\grid\SerialColumn',
+                'headerOptions' => ['style' => 'color: #337ab7;'],
+            ],
             'nome',
             'descricao:ntext',
-            'foto_capa_url:url',
+            [
+                'attribute' => 'foto_capa_url',
+                'label' => 'Foto de Capa',
+                'format' => 'raw',
+                'filter' => false, // desativa a caixa de pesquisa por URL nesta coluna
+                'value' => function (Local $model) {
+                    if (empty($model->foto_capa_url)) {
+                        return '<span class="text-muted">Sem imagem</span>';
+                    }
+
+                    return Html::img($model->foto_capa_url, [
+                        'alt' => $model->nome,
+                        'style' => 'width: 80px; height: 60px; object-fit: cover; border-radius: 4px;',
+                    ]);
+                },
+            ],
             'morada:ntext',
             //'cidade',
             //'codigo_postal',
@@ -42,13 +57,12 @@ $this->params['breadcrumbs'][] = $this->title;
             //'criado_em',
             //'atualizado_em',
             [
-                'class' => ActionColumn::className(),
+                'class' => ActionColumn::class,
                 'urlCreator' => function ($action, Local $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
-                 }
+                }
             ],
         ],
     ]); ?>
-
 
 </div>
