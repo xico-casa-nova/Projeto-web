@@ -2,17 +2,8 @@
 
 declare(strict_types=1);
 
-/* @var $this yii\web\View */
-/* @var $totalLocais int */
-/* @var $locaisAtivos int */
-/* @var $totalUtilizadores int */
-/* @var $capacidadeTotal int */
-/* @var $ultimosLocais common\models\Local[] */
-/* @var $ultimosEventos common\models\Evento[] */
-
 use yii\helpers\Html;
 
-// Garante valores padrão caso alguma variável não seja enviada pelo controller
 $totalLocais = (int)($totalLocais ?? 0);
 $locaisAtivos = (int)($locaisAtivos ?? 0);
 $totalUtilizadores = (int)($totalUtilizadores ?? 0);
@@ -24,7 +15,6 @@ $this->title = 'Painel de Controlo';
 ?>
 <div class="site-index">
     <div class="row">
-        <!-- Total de espaços registados -->
         <div class="col-lg-3 col-xs-6">
             <div class="small-box bg-aqua">
                 <div class="inner">
@@ -38,7 +28,6 @@ $this->title = 'Painel de Controlo';
             </div>
         </div>
 
-        <!-- Espaços ativos no catálogo -->
         <div class="col-lg-3 col-xs-6">
             <div class="small-box bg-green">
                 <div class="inner">
@@ -52,7 +41,6 @@ $this->title = 'Painel de Controlo';
             </div>
         </div>
 
-        <!-- Total de utilizadores registados -->
         <div class="col-lg-3 col-xs-6">
             <div class="small-box bg-yellow">
                 <div class="inner">
@@ -62,7 +50,6 @@ $this->title = 'Painel de Controlo';
                 <div class="icon">
                     <i class="fa fa-users"></i>
                 </div>
-                <!-- Mostra ligação de gestão apenas se o utilizador tiver permissão RBAC -->
                 <?php if (Yii::$app->user->can('manageUsers')): ?>
                     <?= Html::a('Gerir utilizadores <i class="fa fa-arrow-circle-right"></i>', ['/user/index'], ['class' => 'small-box-footer']) ?>
                 <?php else: ?>
@@ -71,7 +58,6 @@ $this->title = 'Painel de Controlo';
             </div>
         </div>
 
-        <!-- Soma da capacidade de todos os espaços ativos -->
         <div class="col-lg-3 col-xs-6">
             <div class="small-box bg-red">
                 <div class="inner">
@@ -85,13 +71,9 @@ $this->title = 'Painel de Controlo';
             </div>
         </div>
     </div>
-    <!-- /.row -->
 
-    <!-- Linha principal do conteúdo -->
     <div class="row">
-        <!-- Coluna esquerda: Tabelas de espaços e eventos -->
         <section class="col-lg-8">
-            <!-- Tabela 1: Últimos Espaços Adicionados -->
             <div class="box box-primary">
                 <div class="box-header with-border">
                     <i class="fa fa-building-o"></i>
@@ -100,7 +82,6 @@ $this->title = 'Painel de Controlo';
                         <?= Html::a('<i class="fa fa-plus"></i> Novo Espaço', ['/local/create'], ['class' => 'btn btn-primary btn-sm']) ?>
                     </div>
                 </div>
-                <!-- /.box-header -->
 
                 <div class="box-body table-responsive no-padding">
                     <?php if (empty($ultimosLocais)): ?>
@@ -143,25 +124,17 @@ $this->title = 'Painel de Controlo';
                         </table>
                     <?php endif; ?>
                 </div>
-                <!-- /.box-body -->
 
                 <div class="box-footer clearfix">
                     <?= Html::a('Ver todos os espaços', ['/local/index'], ['class' => 'btn btn-sm btn-default pull-right']) ?>
                 </div>
-                <!-- /.box-footer -->
             </div>
-            <!-- /.box espaços -->
 
-            <!-- Tabela 2: Últimos Eventos / Pedidos (por baixo da tabela de espaços) -->
             <div class="box box-primary">
                 <div class="box-header with-border">
                     <i class="fa fa-calendar"></i>
                     <h3 class="box-title">Últimos Eventos</h3>
-                    <div class="box-tools pull-right">
-                        <?= Html::a('<i class="fa fa-plus"></i> Novo Evento', ['/evento/create'], ['class' => 'btn btn-primary btn-sm']) ?>
-                    </div>
                 </div>
-                <!-- /.box-header -->
 
                 <div class="box-body table-responsive no-padding">
                     <?php if (empty($ultimosEventos)): ?>
@@ -184,11 +157,11 @@ $this->title = 'Painel de Controlo';
                                 <?php foreach ($ultimosEventos as $evento): ?>
                                     <tr>
                                         <td><strong><?= Html::encode($evento->titulo ?? ('Evento #' . $evento->id)) ?></strong></td>
-                                        <td><?= Html::encode($evento->user->username ?? 'N/D') ?></td>
+                                        <td><?= Html::encode($evento->cliente->username ?? 'N/D') ?></td>
                                         <td><?= Html::encode($evento->local->nome ?? 'N/D') ?></td>
-                                        <td><?= !empty($evento->data_evento) ? Yii::$app->formatter->asDate($evento->data_evento, 'php:d/m/Y') : 'N/D' ?></td>
+                                        <td><?= !empty($evento->data_inicio) ? Yii::$app->formatter->asDate($evento->data_inicio, 'php:d/m/Y') : 'N/D' ?></td>
                                         <td>
-                                            <span class="label label-info"><?= Html::encode((string)($evento->estado ?? 'Pendente')) ?></span>
+                                            <span class="label label-info"><?= Html::encode($evento->displayEstado()) ?></span>
                                         </td>
                                         <td class="text-right">
                                             <?= Html::a('<i class="fa fa-eye"></i>', ['/evento/view', 'id' => $evento->id], ['class' => 'btn btn-default btn-xs', 'title' => 'Ver']) ?>
@@ -200,71 +173,12 @@ $this->title = 'Painel de Controlo';
                         </table>
                     <?php endif; ?>
                 </div>
-                <!-- /.box-body -->
 
                 <div class="box-footer clearfix">
                     <?= Html::a('Ver todos os eventos', ['/evento/index'], ['class' => 'btn btn-sm btn-default pull-right']) ?>
                 </div>
-                <!-- /.box-footer -->
             </div>
-            <!-- /.box eventos -->
         </section>
-        <!-- /.col-lg-8 -->
-
-        <!-- Coluna direita: Atalhos e widget de data -->
-        <section class="col-lg-4">
-            <!-- Caixa de acesso rápido -->
-            <div class="box box-primary">
-                <div class="box-header with-border">
-                    <i class="fa fa-bolt"></i>
-                    <h3 class="box-title">Acesso Rápido</h3>
-                </div>
-                <div class="box-body">
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <?= Html::a(
-                            '<i class="fa fa-plus-circle"></i> Registar Novo Espaço',
-                            ['/local/create'],
-                            ['class' => 'btn btn-primary btn-block text-left']
-                        ) ?>
-                        <?= Html::a(
-                            '<i class="fa fa-list"></i> Listar Todos os Espaços',
-                            ['/local/index'],
-                            ['class' => 'btn btn-default btn-block text-left']
-                        ) ?>
-                        <?php if (Yii::$app->user->can('manageEvents')): ?>
-                            <?= Html::a(
-                                '<i class="fa fa-calendar"></i> Gestão de Eventos',
-                                ['/evento/index'],
-                                ['class' => 'btn btn-default btn-block text-left']
-                            ) ?>
-                        <?php endif; ?>
-                        <?php if (Yii::$app->user->can('manageUsers')): ?>
-                            <?= Html::a(
-                                '<i class="fa fa-users"></i> Gestão de Utilizadores',
-                                ['/user/index'],
-                                ['class' => 'btn btn-default btn-block text-left']
-                            ) ?>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-            <!-- /.box -->
-
-            <!-- Caixa de data atual -->
-            <div class="box box-solid bg-green-gradient">
-                <div class="box-header">
-                    <i class="fa fa-calendar"></i>
-                    <h3 class="box-title">Data Atual</h3>
-                </div>
-                <div class="box-body" style="padding: 20px; text-align: center;">
-                    <h4 style="margin-top: 0;"><?= date('d/m/Y') ?></h4>
-                    <p style="margin-bottom: 0; opacity: 0.9;">Administração EventLink</p>
-                </div>
-            </div>
-            <!-- /.box -->
-        </section>
-        <!-- /.col-lg-4 -->
     </div>
-    <!-- /.row -->
 
 </div>

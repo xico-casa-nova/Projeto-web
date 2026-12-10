@@ -1,12 +1,11 @@
 <?php
 
+use common\models\Evento;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
-
-/** @var yii\web\View $this */
-/** @var common\models\Evento $model */
-/** @var yii\widgets\ActiveForm $form */
 ?>
+
+<?php /** @var Evento $model */ ?>
 
 <div class="evento-form">
 
@@ -24,22 +23,10 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'num_estimado_pessoas')->textInput() ?>
 
-    <?= $form->field($model, 'data_inicio')->textInput() ?>
-
-    <?= $form->field($model, 'data_fim')->textInput() ?>
-
-    <?= $form->field($model, 'estado')->dropDownList([ 'rascunho' => 'Rascunho', 'agendado' => 'Agendado', 'em_execucao' => 'Em execucao', 'concluido' => 'Concluido', 'cancelado' => 'Cancelado', ], ['prompt' => '']) ?>
-
-    <?= $form->field($model, 'taxa_fixa_organizacao')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'taxa_plataforma_percentual')->textInput(['maxlength' => true]) ?>
-
-    <?= $form->field($model, 'criado_em')->textInput() ?>
-
-    <?= $form->field($model, 'atualizado_em')->textInput() ?>
+    <?= $form->field($model, 'estado')->dropDownList(Evento::optsEstado()) ?>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

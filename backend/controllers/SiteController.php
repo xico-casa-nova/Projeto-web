@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace backend\controllers;
 
+use common\models\Evento;
 use common\models\LoginForm;
 use common\models\Local;
 use common\models\User;
@@ -14,14 +15,8 @@ use yii\web\Controller;
 use yii\web\ErrorAction;
 use yii\web\Response;
 
-/**
- * Site controller
- */
 class SiteController extends Controller
 {
-    /**
-     * {@inheritdoc}
-     */
     public function behaviors(): array
     {
         return [
@@ -53,9 +48,6 @@ class SiteController extends Controller
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function actions(): array
     {
         return [
@@ -65,11 +57,6 @@ class SiteController extends Controller
         ];
     }
 
-    /**
-     * Displays homepage.
-     *
-     * @return string
-     */
     public function actionIndex(): string
     {
         $totalLocais = Local::find()->count();
@@ -82,21 +69,21 @@ class SiteController extends Controller
             ->limit(5)
             ->all();
 
+        $ultimosEventos = Evento::find()
+            ->orderBy(['id' => SORT_DESC])
+            ->limit(5)
+            ->all();
+
         return $this->render('index', [
             'totalLocais' => $totalLocais,
             'locaisAtivos' => $locaisAtivos,
             'totalUtilizadores' => $totalUtilizadores,
             'capacidadeTotal' => $capacidadeTotal,
             'ultimosLocais' => $ultimosLocais,
+            'ultimosEventos' => $ultimosEventos,
         ]);
     }
 
-
-    /**
-     * Login action.
-     *
-     * @return string|Response
-     */
     public function actionLogin(): string|Response
     {
         if (!Yii::$app->user->isGuest) {
@@ -122,11 +109,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Logout action.
-     *
-     * @return Response
-     */
     public function actionLogout(): Response
     {
         Yii::$app->user->logout();

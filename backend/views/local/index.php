@@ -6,10 +6,6 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 
-/** @var yii\web\View $this */
-/** @var backend\models\LocalSearch $searchModel */
-/** @var yii\data\ActiveDataProvider $dataProvider */
-
 $this->title = 'Locals';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -23,7 +19,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
+        'filterModel' => $searchModel ?? null,
         'columns' => [
             [
                 'header' => 'Ordem',
@@ -36,7 +32,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute' => 'foto_capa_url',
                 'label' => 'Foto de Capa',
                 'format' => 'raw',
-                'filter' => false, // desativa a caixa de pesquisa por URL nesta coluna
+                'filter' => false,
                 'value' => function (Local $model) {
                     if (empty($model->foto_capa_url)) {
                         return '<span class="text-muted">Sem imagem</span>';
@@ -49,13 +45,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 },
             ],
             'morada:ntext',
-            //'cidade',
-            //'codigo_postal',
-            //'capacidade_total',
-            //'preco_aluguer_base',
-            //'ativo',
-            //'criado_em',
-            //'atualizado_em',
             [
                 'class' => ActionColumn::class,
                 'urlCreator' => function ($action, Local $model, $key, $index, $column) {
