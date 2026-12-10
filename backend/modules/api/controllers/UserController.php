@@ -5,40 +5,26 @@ declare(strict_types=1);
 namespace backend\modules\api\controllers;
 
 use Yii;
-use yii\rest\ActiveController;
+use yii\rest\Controller;
 use yii\filters\auth\QueryParamAuth;
 use yii\web\UnauthorizedHttpException;
 use yii\web\BadRequestHttpException;
-use yii\web\ForbiddenHttpException;
+use yii\web\ServerErrorHttpException;
 use common\models\User;
 use common\models\UserDetail;
 
-class UserController extends ActiveController
+class UserController extends Controller
 {
-    public $modelClass = 'common\models\User';
-
     public function behaviors()
     {
         $behaviors = parent::behaviors();
+
         $behaviors['authenticator'] = [
             'class' => QueryParamAuth::class,
             'except' => ['login', 'signup'],
         ];
+
         return $behaviors;
-    }
-
-    public function checkAccess($action, $model = null, $params = [])
-    {
-        if (in_array($action, ['login', 'signup'], true)) {
-            return;
-        }
-
-        /** @var User|null $identity */
-        $identity = Yii::$app->user->identity;
-
-        if ($identity === null || (!$identity->isAdmin() && !Yii::$app->user->can('manageUsers'))) {
-            throw new ForbiddenHttpException('Não tem permissão para aceder a informações do utilizadores.');
-        }
     }
 
     public function actionLogin()
@@ -137,5 +123,26 @@ class UserController extends ActiveController
             $transaction->rollBack();
             throw $e;
         }
+    }
+
+    public function actionLogout()
+    {
+        /** @var User|null $user */
+        $user = Yii::$app->user->identity;
+
+        if ($user === null) {
+            throw new UnauthorizedHttpException('Utilizador não Logado');
+        }
+
+        $user->generateAuthKey();
+
+        if ($user->save(false, ['auth_key'])) {
+            return [
+                'status' => 'ok',
+                'message' => 'Sessão terminada com sucesso.',
+            ];
+        }
+
+        throw new ServerErrorHttpException('Não foi possível terminar a sessão.');
     }
 }

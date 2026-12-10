@@ -20,6 +20,7 @@ class ModuleAPI extends \yii\base\Module
         parent::init();
 
         \Yii::$app->user->enableSession = false; 
+        \Yii::$app->user->loginUrl = null;
 
         \Yii::$app->response->on(\yii\web\Response::EVENT_BEFORE_SEND, function ($event) { 
             $event->sender->format = \yii\web\Response::FORMAT_JSON;
