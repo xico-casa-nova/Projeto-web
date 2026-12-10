@@ -67,6 +67,16 @@ class RbacController extends Controller
             $auth->add($perm);
             $p[$name] = $perm;
         }
+        $manageEvents = $auth->createPermission('manageEvents');
+        $manageEvents->description = 'Gestão completa de reservas';
+        $auth->add($manageEvents);
+        $auth->addChild($manageEvents, $p['viewEventRequests']);
+        $auth->addChild($manageEvents, $p['acceptEventRequest']);
+        $auth->addChild($manageEvents, $p['rejectEventRequest']);
+        $auth->addChild($manageEvents, $p['deleteEvent']);
+
+
+
         $manageUsers = $auth->createPermission('manageUsers');
         $manageUsers->description = 'Gestão completa de utilizadores';
         $auth->add($manageUsers);
@@ -105,6 +115,7 @@ class RbacController extends Controller
         $auth->addChild($admin, $user);
         $auth->addChild($admin, $gestor);
         $auth->addChild($admin, $manageUsers);
+        $auth->addChild($admin, $manageEvents);
         $auth->addChild($admin, $p['manageInvoices']);
         $auth->addChild($admin, $p['manageRbac']);
 

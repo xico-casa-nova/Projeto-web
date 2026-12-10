@@ -1,3 +1,10 @@
+<?php
+use yii\helpers\Html;
+use common\models\User;
+
+/* @var $this \yii\web\View */
+/* @var $content string */
+?>
 <aside class="main-sidebar">
 
     <section class="sidebar">
@@ -5,11 +12,11 @@
         <!-- Sidebar user panel -->
         <div class="user-panel">
             <div class="pull-left image">
-                <img src="<?= $directoryAsset ?>/img/user2-160x160.jpg" class="img-circle" alt="User Image"/>
+                <i class="fa fa-user-circle" style="font-size: 42px; color: #b8c7ce;" aria-hidden="true"></i>
             </div>
             <div class="pull-left info">
-                <p>Alexander Pierce</p>
-
+                <p> <span class="hidden-xs"><?= Html::encode(Yii::$app->user->identity->username ?? 'Convidado') ?></span></p>
+                
                 <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
             </div>
         </div>
@@ -33,11 +40,22 @@
                     ['label' => 'Menu Yii2', 'options' => ['class' => 'header']],
                     ['label' => 'Gii', 'icon' => 'file-code-o', 'url' => ['/gii']],
                     ['label' => 'Debug', 'icon' => 'dashboard', 'url' => ['/debug']],
+                     [
+                        'label' => 'Pagina Inicial',
+                        'icon' => 'home',
+                        'url' => ['site/index'],
+                    ],
                     [
                         'label' => 'Utilizadores',
                         'icon' => 'users',
                         'url' => ['/user/index'],
                         'visible' => Yii::$app->user->can('manageUsers'),
+                    ],
+                    [
+                        'label' => 'Eventos',
+                        'icon' => 'calendar',
+                        'url' => ['/evento/index'],
+                        'visible' => Yii::$app->user->can('manageEvents'),
                     ],
                     ['label' => 'Login', 'url' => ['site/login'], 'visible' => Yii::$app->user->isGuest],
                     [
