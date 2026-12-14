@@ -9,14 +9,8 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 
-/**
- * LocalController implements the CRUD actions for Local model.
- */
 class LocalController extends Controller
 {
-    /**
-     * @inheritDoc
-     */
     public function behaviors()
     {
         return array_merge(
@@ -32,7 +26,7 @@ class LocalController extends Controller
                     ],
                 ],
                 'verbs' => [
-                    'class' => VerbFilter::className(),
+                    'class' => VerbFilter::class,
                     'actions' => [
                         'delete' => ['POST'],
                     ],
@@ -41,15 +35,12 @@ class LocalController extends Controller
         );
     }
 
-    /**
-     * Lists all Local models.
-     *
-     * @return string
-     */
     public function actionIndex()
     {
         $searchModel = new LocalSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider->pagination->pageSize = 10;
+        $dataProvider->sort->defaultOrder = ['id' => SORT_DESC];
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -57,12 +48,6 @@ class LocalController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Local model.
-     * @param int $id ID
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionView($id)
     {
         return $this->render('view', [
@@ -70,11 +55,6 @@ class LocalController extends Controller
         ]);
     }
 
-    /**
-     * Creates a new Local model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
-     * @return string|\yii\web\Response
-     */
     public function actionCreate()
     {
         $model = new Local();
@@ -92,13 +72,6 @@ class LocalController extends Controller
         ]);
     }
 
-    /**
-     * Updates an existing Local model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id ID
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
@@ -112,13 +85,6 @@ class LocalController extends Controller
         ]);
     }
 
-    /**
-     * Deletes an existing Local model.
-     * If deletion is successful, the browser will be redirected to the 'index' page.
-     * @param int $id ID
-     * @return \yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionDelete($id)
     {
         $this->findModel($id)->delete();
@@ -126,13 +92,6 @@ class LocalController extends Controller
         return $this->redirect(['index']);
     }
 
-    /**
-     * Finds the Local model based on its primary key value.
-     * If the model is not found, a 404 HTTP exception will be thrown.
-     * @param int $id ID
-     * @return Local the loaded model
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     protected function findModel($id)
     {
         if (($model = Local::findOne(['id' => $id])) !== null) {

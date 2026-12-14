@@ -36,17 +36,32 @@ class UserForm extends Model
     {
         return [
             [['username', 'email', 'fullName', 'role'], 'trim'],
-            [['username', 'email', 'fullName', 'role', 'status'], 'required'],
+            [['username', 'email', 'role', 'status'], 'required'],
             [['username'], 'string', 'min' => 2, 'max' => 255],
-            [['username'], 'unique', 'targetClass' => User::class, 'targetAttribute' => 'username',
-                'filter' => $this->userId === null ? null : ['<>', 'id', $this->userId]],
+            [
+                ['username'],
+                'unique',
+                'targetClass' => User::class,
+                'targetAttribute' => 'username',
+                'filter' => $this->userId === null ? null : ['<>', 'id', $this->userId],
+            ],
             [['email'], 'email'],
             [['email'], 'string', 'max' => 255],
-            [['email'], 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email',
-                'filter' => $this->userId === null ? null : ['<>', 'id', $this->userId]],
+            [
+                ['email'],
+                'unique',
+                'targetClass' => User::class,
+                'targetAttribute' => 'email',
+                'filter' => $this->userId === null ? null : ['<>', 'id', $this->userId],
+            ],
             [['fullName'], 'string', 'max' => 255],
-            [['password'], 'required', 'when' => static fn (self $model): bool => $model->userId === null],
-            [['password'], 'string', 'min' => Yii::$app->params['user.passwordMinLength']],
+            [
+                ['password'],
+                'required',
+                'when' => static fn (self $model): bool => $model->userId === null,
+                'whenClient' => 'function () { return ' . ($this->userId === null ? 'true' : 'false') . '; }',
+            ],
+            [['password'], 'string', 'min' => Yii::$app->params['user.passwordMinLength'], 'skipOnEmpty' => true],
             [['role'], 'in', 'range' => ['admin', 'gestor', 'user']],
             [['status'], 'integer'],
             [['status'], 'in', 'range' => [User::STATUS_ACTIVE, User::STATUS_INACTIVE, User::STATUS_DELETED]],
@@ -110,7 +125,7 @@ class UserForm extends Model
 
             $detail = $user->userDetail ?? new UserDetail();
             $detail->user_id = $user->id;
-            $detail->nome_completo = $this->fullName;
+            $detail->nome_completo = $this->fullName !== '' ? $this->fullName : $this->username;
             $detail->role = $this->role;
             if (!$detail->save()) {
                 foreach ($detail->getErrors() as $attribute => $errors) {
