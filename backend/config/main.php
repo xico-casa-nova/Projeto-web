@@ -51,9 +51,11 @@ return [
                 [
                     'class' => 'yii\rest\UrlRule',
                     'controller' => 'api/user',
+                    'pluralize' => false,
                     'extraPatterns' => [
                         'POST login' => 'login',
                         'POST signup' => 'signup',
+                        'POST logout' => 'logout',
                     ],
                 ],
                 [
