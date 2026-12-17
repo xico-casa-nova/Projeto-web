@@ -58,13 +58,18 @@ class LocalController extends Controller
     public function actionCreate()
     {
         $model = new Local();
+        $model->ativo = 1;
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+            if ($model->load($this->request->post())) {
+                $model->ativo = 1;
+                if ($model->save()) {
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
             }
         } else {
             $model->loadDefaultValues();
+            $model->ativo = 1;
         }
 
         return $this->render('create', [

@@ -1,20 +1,20 @@
 <?php
 
-use yii\helpers\Html;
+declare(strict_types=1);
 
 /** @var yii\web\View $this */
 /** @var common\models\Local $model */
 
-$this->title = 'Create Local';
-$this->params['breadcrumbs'][] = ['label' => 'Locals', 'url' => ['index']];
+$this->title = 'Novo Espaço';
+$this->params['breadcrumbs'][] = ['label' => 'Espaços', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="local-create">
-
-    <h1><?= Html::encode($this->title) ?></h1>
-
-    <?= $this->render('_form', [
-        'model' => $model,
-    ]) ?>
-
+    <div class="box box-success">
+        <div class="box-body">
+            <?= $this->render('_form', [
+                'model' => $model,
+            ]) ?>
+        </div>
+    </div>
 </div>

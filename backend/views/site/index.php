@@ -110,9 +110,9 @@ $this->title = 'Painel de Controlo';
                                         <td><?= Yii::$app->formatter->asCurrency($local->preco_aluguer_base, 'EUR') ?></td>
                                         <td>
                                             <?php if ($local->ativo): ?>
-                                                <span class="label label-success">Ativo</span>
+                                                <span class="label label-success">Disponível</span>
                                             <?php else: ?>
-                                                <span class="label label-default">Inativo</span>
+                                                <span class="label label-danger">Indisponível</span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-right">
