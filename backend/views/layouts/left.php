@@ -37,6 +37,11 @@ use yii\helpers\Html;
                         'url' => ['/evento/index'],
                     ],
                     [
+                        'label' => 'Tipos de Evento',
+                        'icon' => 'tags',
+                        'url' => ['/tipo-evento/index'],
+                    ],
+                    [
                         'label' => 'Utilizadores',
                         'icon' => 'users',
                         'url' => ['/user/index'],

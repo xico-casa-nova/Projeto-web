@@ -31,19 +31,12 @@ class TipoEvento extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function rules(): array
+    public function rules()
     {
         return [
-            [['descricao'], 'default', 'value' => null],
-            [['preco_base_pessoa'], 'default', 'value' => 0.00],
-            [['ativo'], 'default', 'value' => 1],
-            [['nome'], 'required'],
-            [['descricao'], 'string'],
+            [['id', 'ativo'], 'integer'],
+            [['nome', 'descricao', 'criado_em'], 'safe'],
             [['preco_base_pessoa'], 'number'],
-            [['ativo'], 'integer'],
-            [['criado_em'], 'safe'],
-            [['nome'], 'string', 'max' => 100],
-            [['nome'], 'unique'],
         ];
     }
 

@@ -27,7 +27,7 @@ class ReservaController extends Controller
                 'class' => AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index', 'create'],
+                        'actions' => ['index', 'create', 'calcular-orcamento'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -120,5 +120,24 @@ class ReservaController extends Controller
             'model' => $model,
             'tiposEvento' => $tiposEvento,
         ]);
+    }
+
+    /**
+     * Endpoint JSON que delega o cálculo da estimativa ao Model Evento.
+     */
+    public function actionCalcularOrcamento(): array
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+
+        $request = Yii::$app->request;
+        $localId = (int) $request->post('local_id', 0);
+        $convidados = (int) $request->post('num_estimado_pessoas', 0);
+        $servicosIds = $request->post('servicos_extra', []);
+
+        return Evento::calcularOrcamentos(
+            $localId,
+            $convidados,
+            is_array($servicosIds) ? $servicosIds : []
+        );
     }
 }

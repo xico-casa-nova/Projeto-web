@@ -318,9 +318,8 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
                     id="estimativa-box"
                     class="p-3 rounded-3"
                     aria-live="polite"
-                    data-preco-espaco="<?= (float) $local->preco_aluguer_base ?>"
-                    data-taxa-org="100"
-                    data-taxa-plat="5"
+                    data-url="<?= Html::encode(\yii\helpers\Url::to(['/reserva/calcular-orcamento'])) ?>"
+                    data-local-id="<?= (int) $local->id ?>"
                     style="background-color: var(--bg-color); border: 2px solid var(--burgundy); color: var(--text-dark);">
                     <div class="fw-bold mb-2" style="color: var(--burgundy);">Estimativa de Preço</div>
                     <div class="d-flex justify-content-between small mb-1">
@@ -357,39 +356,44 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
         <?php ActiveForm::end(); ?>
     <?php Modal::end(); ?>
     <?php
-    $js = <<<'JS'
+    $csrfParam = Yii::$app->request->csrfParam;
+    $csrfToken = Yii::$app->request->csrfToken;
+    $js = <<<JS
 (function () {
     const box = document.getElementById('estimativa-box');
     if (!box) return;
 
-    const precoEspaco = parseFloat(box.dataset.precoEspaco) || 0;
-    const taxaOrg = parseFloat(box.dataset.taxaOrg) || 0;
-    const taxaPlatPct = parseFloat(box.dataset.taxaPlat) || 0;
+    const url = box.dataset.url;
+    const localId = box.dataset.localId;
     const inputPessoas = document.getElementById('evento-num_estimado_pessoas');
     const checkboxes = document.querySelectorAll('.js-servico-extra');
-
     const fmt = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
 
     function atualizar() {
-        const convidados = Math.max(0, parseInt(inputPessoas ? inputPessoas.value : '0', 10) || 0);
-        let totalServicos = 0;
+        const body = new FormData();
+        body.append('{$csrfParam}', '{$csrfToken}');
+        body.append('local_id', localId);
+        body.append('num_estimado_pessoas', inputPessoas ? (inputPessoas.value || '0') : '0');
 
         checkboxes.forEach(function (cb) {
-            if (!cb.checked) return;
-            const preco = parseFloat(cb.dataset.preco) || 0;
-            const cobranca = cb.dataset.cobranca || 'fixo';
-            totalServicos += (cobranca === 'por_pessoa') ? preco * (convidados > 0 ? convidados : 1) : preco;
+            if (cb.checked) {
+                body.append('servicos_extra[]', cb.value);
+            }
         });
 
-        const subtotal = precoEspaco + totalServicos + taxaOrg;
-        const taxaPlat = subtotal * (taxaPlatPct / 100);
-        const total = subtotal + taxaPlat;
-
-        document.getElementById('est-espaco').textContent = fmt.format(precoEspaco);
-        document.getElementById('est-servicos').textContent = fmt.format(totalServicos);
-        document.getElementById('est-org').textContent = fmt.format(taxaOrg);
-        document.getElementById('est-plat').textContent = fmt.format(taxaPlat);
-        document.getElementById('est-total').textContent = fmt.format(total);
+        fetch(url, {
+            method: 'POST',
+            body: body,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                document.getElementById('est-espaco').textContent = fmt.format(data.preco_espaco || 0);
+                document.getElementById('est-servicos').textContent = fmt.format(data.total_servicos || 0);
+                document.getElementById('est-org').textContent = fmt.format(data.taxa_organizacao || 0);
+                document.getElementById('est-plat').textContent = fmt.format(data.taxa_plataforma || 0);
+                document.getElementById('est-total').textContent = fmt.format(data.total || 0);
+            });
     }
 
     if (inputPessoas) inputPessoas.addEventListener('input', atualizar);

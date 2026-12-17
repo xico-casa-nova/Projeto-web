@@ -45,7 +45,7 @@ class Local extends ActiveRecord
             [['capacidade_total'], 'default', 'value' => 0],
             [['preco_aluguer_base'], 'default', 'value' => 0.00],
             [['ativo'], 'default', 'value' => 1],
-            [['nome', 'morada', 'cidade'], 'required'],
+            [['nome', 'morada', 'cidade', 'preco_aluguer_base'], 'required'],
             [['descricao', 'morada'], 'string'],
             [['capacidade_total', 'ativo'], 'integer'],
             [['preco_aluguer_base'], 'number'],

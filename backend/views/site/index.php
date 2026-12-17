@@ -10,6 +10,7 @@ $totalUtilizadores = (int)($totalUtilizadores ?? 0);
 $capacidadeTotal = (int)($capacidadeTotal ?? 0);
 $ultimosLocais = $ultimosLocais ?? [];
 $ultimosEventos = $ultimosEventos ?? [];
+$ultimosTiposEvento = $ultimosTiposEvento ?? [];
 
 $this->title = 'Painel de Controlo';
 ?>
@@ -176,6 +177,52 @@ $this->title = 'Painel de Controlo';
 
                 <div class="box-footer clearfix">
                     <?= Html::a('Ver todos os eventos', ['/evento/index'], ['class' => 'btn btn-sm btn-default pull-right']) ?>
+                </div>
+            </div>
+
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <i class="fa fa-tags"></i>
+                    <h3 class="box-title">Últimos Tipos de Evento</h3>
+                    <div class="box-tools pull-right">
+                        <?= Html::a('<i class="fa fa-plus"></i> Novo Tipo', ['/tipo-evento/create'], ['class' => 'btn btn-primary btn-sm']) ?>
+                    </div>
+                </div>
+
+                <div class="box-body table-responsive no-padding">
+                    <?php if (empty($ultimosTiposEvento)): ?>
+                        <div style="padding: 20px;">
+                            <p class="text-muted" style="margin: 0;">Ainda não existem tipos de evento registados na plataforma.</p>
+                        </div>
+                    <?php else: ?>
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Descrição</th>
+                                    <th class="text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($ultimosTiposEvento as $tipo): ?>
+                                    <tr>
+                                        <td><?= (int) $tipo->id ?></td>
+                                        <td><strong><?= Html::encode($tipo->nome) ?></strong></td>
+                                        <td><?= Html::encode($tipo->descricao ?? '—') ?></td>
+                                        <td class="text-right">
+                                            <?= Html::a('<i class="fa fa-eye"></i>', ['/tipo-evento/view', 'id' => $tipo->id], ['class' => 'btn btn-default btn-xs', 'title' => 'Ver']) ?>
+                                            <?= Html::a('<i class="fa fa-pencil"></i>', ['/tipo-evento/update', 'id' => $tipo->id], ['class' => 'btn btn-default btn-xs', 'title' => 'Editar']) ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+                </div>
+
+                <div class="box-footer clearfix">
+                    <?= Html::a('Ver todos os tipos de evento', ['/tipo-evento/index'], ['class' => 'btn btn-sm btn-default pull-right']) ?>
                 </div>
             </div>
         </section>

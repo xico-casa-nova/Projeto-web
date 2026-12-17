@@ -269,4 +269,50 @@ class Evento extends ActiveRecord
             'total' => $total,
         ];
     }
+
+    /**
+     * Calcula a estimativa de preço de um orçamento antes de o evento ser gravado na BD.
+     *
+     * @param int $localId
+     * @param int $numConvidados
+     * @param int[] $servicosIds
+     * @return array{preco_espaco: float, total_servicos: float, taxa_organizacao: float, taxa_plataforma: float, total: float}
+     */
+    public static function calcularOrcamentos(int $localId, int $numConvidados, array $servicosIds = []): array
+    {
+        $local = Local::findOne(['id' => $localId, 'ativo' => 1]);
+        $precoEspaco = (float) ($local->preco_aluguer_base ?? 0.0);
+        $convidados = max(0, $numConvidados);
+        $totalServicos = 0.0;
+
+        $ids = array_values(array_filter(array_map('intval', $servicosIds), static fn(int $id): bool => $id > 0));
+        if (!empty($ids)) {
+            $produtos = Produto::find()
+                ->where(['id' => $ids, 'ativo' => 1])
+                ->all();
+
+            foreach ($produtos as $produto) {
+                $preco = (float) $produto->preco;
+                if ($produto->tipo_cobranca === Produto::TIPO_COBRANCA_POR_PESSOA) {
+                    $totalServicos += $preco * ($convidados > 0 ? $convidados : 1);
+                } else {
+                    $totalServicos += $preco;
+                }
+            }
+        }
+
+        $taxaOrganizacao = 100.0;
+        $percentualPlataforma = 5.0;
+        $subtotal = $precoEspaco + $totalServicos + $taxaOrganizacao;
+        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);
+        $total = round($subtotal + $taxaPlataforma, 2);
+
+        return [
+            'preco_espaco' => round($precoEspaco, 2),
+            'total_servicos' => round($totalServicos, 2),
+            'taxa_organizacao' => round($taxaOrganizacao, 2),
+            'taxa_plataforma' => $taxaPlataforma,
+            'total' => $total,
+        ];
+    }
 }

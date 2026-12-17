@@ -74,6 +74,11 @@ class SiteController extends Controller
             ->limit(5)
             ->all();
 
+        $ultimosTiposEvento = \common\models\TipoEvento::find()
+            ->orderBy(['id' => SORT_DESC])
+            ->limit(5)
+            ->all();
+
         return $this->render('index', [
             'totalLocais' => $totalLocais,
             'locaisAtivos' => $locaisAtivos,
@@ -81,13 +86,19 @@ class SiteController extends Controller
             'capacidadeTotal' => $capacidadeTotal,
             'ultimosLocais' => $ultimosLocais,
             'ultimosEventos' => $ultimosEventos,
+            'ultimosTiposEvento' => $ultimosTiposEvento,
         ]);
     }
 
     public function actionLogin(): string|Response
     {
         if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
+            if (Yii::$app->user->can('admin') || Yii::$app->user->can('gestor')) {
+                return $this->goHome();
+            }
+
+            Yii::$app->user->logout();
+            Yii::$app->session->setFlash('error', 'Não tem permissões para aceder ao painel de administração.');
         }
 
         $this->layout = 'main-login';
@@ -99,6 +110,7 @@ class SiteController extends Controller
             }
 
             Yii::$app->user->logout();
+            Yii::$app->session->setFlash('error', 'Não tem permissões para aceder ao painel de administração.');
             $model->addError('username', 'A sua conta não tem permissão para aceder ao painel de administração.');
         }
 
