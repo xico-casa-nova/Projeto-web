@@ -2,19 +2,28 @@
 
 declare(strict_types=1);
 
-/** @var yii\web\View $this */
-/** @var common\models\Local $local */
-/** @var common\models\Evento $reservaModel */
-/** @var array<int, string> $tiposEvento */
-/** @var common\models\Produto[] $servicosExtra */
-
+use common\models\Evento;
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Modal;
 use yii\helpers\Html;
+use yii\helpers\Json;
 
 $this->title = $local->nome;
 $this->params['breadcrumbs'][] = ['label' => 'Espaços', 'url' => ['site/espacos']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$datasOcupadas = Evento::find()
+    ->select('DATE(data_inicio)')
+    ->where(['local_id' => $local->id])
+    ->andWhere(['in', 'estado', [Evento::ESTADO_AGENDADO, Evento::ESTADO_EM_EXECUCAO]])
+    ->column();
+
+$datasOcupadasJson = Json::encode($datasOcupadas);
+$inputDataId = Html::getInputId($reservaModel, 'data_inicio');
+
+$this->registerCssFile('https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css');
+$this->registerJsFile('https://cdn.jsdelivr.net/npm/flatpickr', ['position' => \yii\web\View::POS_END]);
+$this->registerJsFile('https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js', ['position' => \yii\web\View::POS_END]);
 
 $icons = [
     'calendar' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
@@ -44,7 +53,6 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
 ?>
 <div class="site-espaco-detalhe py-5 mt-4">
     <div class="row g-4 align-items-start">
-        <!-- Coluna Esquerda: Galeria + Informação -->
         <div class="col-lg-8">
             <?php if ($fotoPrincipal !== null): ?>
                 <div class="row g-2 mb-4">
@@ -96,7 +104,6 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
                 </div>
             <?php endif; ?>
 
-            <!-- Sobre o espaço -->
             <section class="p-4 rounded-3 mb-4" style="background-color: var(--card-bg); border: 1px solid rgba(31, 25, 22, 0.12);">
                 <h2 class="h4 font-serif fw-bold mb-3" style="color: var(--text-dark);">Sobre o espaço</h2>
                 <p class="mb-0" style="color: var(--text-dark); line-height: 1.75; font-size: 1rem;">
@@ -104,7 +111,6 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
                 </p>
             </section>
 
-            <!-- Dados de interesse -->
             <section class="p-4 rounded-3" style="background-color: var(--card-bg); border: 1px solid rgba(31, 25, 22, 0.12);">
                 <h2 class="h4 font-serif fw-bold mb-4" style="color: var(--text-dark);">Dados de interesse</h2>
                 <div class="row g-3" style="color: var(--text-dark); font-size: 0.95rem;">
@@ -136,7 +142,6 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
             </section>
         </div>
 
-        <!-- Coluna Direita: Resumo + Pedir Orçamento (Reserva) -->
         <div class="col-lg-4">
             <aside class="card border-0 shadow-sm sticky-lg-top" style="top: 90px; background-color: var(--card-bg); border: 1px solid rgba(31, 25, 22, 0.12) !important; border-radius: 12px;" aria-label="Resumo do espaço e reserva">
                 <div class="card-body p-4">
@@ -250,10 +255,11 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
             </div>
 
             <div class="col-md-4">
-                <?= $form->field($reservaModel, 'data_inicio')->input('date', [
-                    'min' => date('Y-m-d'),
+                <?= $form->field($reservaModel, 'data_inicio')->textInput([
                     'class' => 'form-control',
-                    'style' => 'min-height: 44px; color: var(--text-dark);',
+                    'placeholder' => 'Escolha o dia...',
+                    'autocomplete' => 'off',
+                    'style' => 'min-height: 44px; color: var(--text-dark); background-color: #fff;',
                 ])->label('Dia do Evento', ['class' => 'form-label fw-semibold', 'style' => 'color: var(--text-dark);']) ?>
             </div>
 
@@ -327,6 +333,10 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
                         <span id="est-espaco"><?= Yii::$app->formatter->asCurrency($local->preco_aluguer_base, 'EUR') ?></span>
                     </div>
                     <div class="d-flex justify-content-between small mb-1">
+                        <span>Preço dos Convidados (<span id="est-preco-pessoa">0,00&nbsp;&euro;</span>/pessoa)</span>
+                        <span id="est-total-pessoas">0,00&nbsp;&euro;</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
                         <span>Serviços extra selecionados</span>
                         <span id="est-servicos">0,00&nbsp;&euro;</span>
                     </div>
@@ -360,11 +370,21 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
     $csrfToken = Yii::$app->request->csrfToken;
     $js = <<<JS
 (function () {
+    flatpickr('#{$inputDataId}', {
+        locale: 'pt',
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'd/m/Y',
+        minDate: 'today',
+        disable: {$datasOcupadasJson}
+    });
+
     const box = document.getElementById('estimativa-box');
     if (!box) return;
 
     const url = box.dataset.url;
     const localId = box.dataset.localId;
+    const selectTipoEvento = document.getElementById('evento-tipo_evento_id');
     const inputPessoas = document.getElementById('evento-num_estimado_pessoas');
     const checkboxes = document.querySelectorAll('.js-servico-extra');
     const fmt = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
@@ -373,6 +393,7 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
         const body = new FormData();
         body.append('{$csrfParam}', '{$csrfToken}');
         body.append('local_id', localId);
+        body.append('tipo_evento_id', selectTipoEvento ? (selectTipoEvento.value || '0') : '0');
         body.append('num_estimado_pessoas', inputPessoas ? (inputPessoas.value || '0') : '0');
 
         checkboxes.forEach(function (cb) {
@@ -389,6 +410,8 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 document.getElementById('est-espaco').textContent = fmt.format(data.preco_espaco || 0);
+                document.getElementById('est-preco-pessoa').textContent = fmt.format(data.preco_base_pessoa || 0);
+                document.getElementById('est-total-pessoas').textContent = fmt.format(data.total_pessoas || 0);
                 document.getElementById('est-servicos').textContent = fmt.format(data.total_servicos || 0);
                 document.getElementById('est-org').textContent = fmt.format(data.taxa_organizacao || 0);
                 document.getElementById('est-plat').textContent = fmt.format(data.taxa_plataforma || 0);
@@ -396,11 +419,12 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
             });
     }
 
+    if (selectTipoEvento) selectTipoEvento.addEventListener('change', atualizar);
     if (inputPessoas) inputPessoas.addEventListener('input', atualizar);
     checkboxes.forEach(function (cb) { cb.addEventListener('change', atualizar); });
     atualizar();
 })();
 JS;
-    $this->registerJs($js);
+    $this->registerJs($js, \yii\web\View::POS_READY);
     ?>
 <?php endif; ?>

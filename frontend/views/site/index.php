@@ -15,10 +15,10 @@ $this->params['meta_keywords'] = 'yii, yii2, php, framework, web application, hi
     <section class="hero-section">
         <div class="container">
             <div class="col-lg-7 text-white">
-                <span class="hero-subtitle d-block mb-3">FESTAS &bull; CASAMENTOS &bull; EVENTOS</span>
-                <h1 class="hero-title font-serif mb-4">A melhor empresa de gestão de eventos do Mundo e talvez de Leiria</h1>
+                <span class="hero-subtitle d-block mb-3">FESTAS &bull; CASAMENTOS &bull; MEETINGS</span>
+                <h1 class="hero-title font-serif mb-4">A melhor empresa de gestão de eventos</h1>
                 <p class="hero-description mb-4">
-                    Eventos caros que lixe <br> A partir de 45€ por pessoa!
+                    Personalize o seu evento como desejar! <br> Escolha a partir de uma imensa variedade de espaços
                 </p>
                 <a href="#propriedades" class="btn btn-burgundy">Ver propriedades</a>
             </div>

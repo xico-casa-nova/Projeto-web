@@ -6,53 +6,19 @@ use Yii;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
-/**
- * This is the model class for table "eventos".
- *
- * @property int $id
- * @property int $cliente_id
- * @property int $local_id
- * @property int $tipo_evento_id
- * @property string $titulo
- * @property string|null $descricao
- * @property int $num_estimado_pessoas
- * @property string $data_inicio
- * @property string $data_fim
- * @property string $estado
- * @property float $taxa_fixa_organizacao
- * @property float $taxa_plataforma_percentual
- * @property string|null $criado_em
- * @property string|null $atualizado_em
- *
- * @property User $cliente
- * @property EventoProduto[] $eventoProdutos
- * @property Fatura[] $faturas
- * @property Local $local
- * @property Produto[] $produtos
- * @property TipoEvento $tipoEvento
- */
 class Evento extends ActiveRecord
 {
-    /**
-     * ENUM field values
-     */
     public const ESTADO_RASCUNHO = 'rascunho';
     public const ESTADO_AGENDADO = 'agendado';
     public const ESTADO_EM_EXECUCAO = 'em_execucao';
     public const ESTADO_CONCLUIDO = 'concluido';
     public const ESTADO_CANCELADO = 'cancelado';
 
-    /**
-     * {@inheritdoc}
-     */
     public static function tableName(): string
     {
         return '{{%eventos}}';
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function rules(): array
     {
         return [
@@ -74,9 +40,6 @@ class Evento extends ActiveRecord
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function attributeLabels(): array
     {
         return [
@@ -97,75 +60,41 @@ class Evento extends ActiveRecord
         ];
     }
 
-    /**
-     * Gets query for [[Cliente]].
-     *
-     * @return ActiveQuery
-     */
     public function getCliente(): ActiveQuery
     {
         return $this->hasOne(User::class, ['id' => 'cliente_id']);
     }
 
-    /**
-     * Gets query for [[EventoProdutos]].
-     *
-     * @return ActiveQuery
-     */
     public function getEventoProdutos(): ActiveQuery
     {
         return $this->hasMany(EventoProduto::class, ['evento_id' => 'id']);
     }
 
-    /**
-     * Gets query for [[Faturas]].
-     *
-     * @return ActiveQuery
-     */
     public function getFaturas(): ActiveQuery
     {
         return $this->hasMany(Fatura::class, ['evento_id' => 'id']);
     }
 
-    /**
-     * Gets query for [[Local]].
-     *
-     * @return ActiveQuery
-     */
     public function getLocal(): ActiveQuery
     {
         return $this->hasOne(Local::class, ['id' => 'local_id']);
     }
 
-    /**
-     * Gets query for [[Produtos]].
-     *
-     * @return ActiveQuery
-     */
     public function getProdutos(): ActiveQuery
     {
         return $this->hasMany(Produto::class, ['id' => 'produto_id'])
             ->viaTable('{{%evento_produtos}}', ['evento_id' => 'id']);
     }
 
-    /**
-     * Gets query for [[TipoEvento]].
-     *
-     * @return ActiveQuery
-     */
     public function getTipoEvento(): ActiveQuery
     {
         return $this->hasOne(TipoEvento::class, ['id' => 'tipo_evento_id']);
     }
 
-    /**
-     * column estado ENUM value labels
-     * @return array<string, string>
-     */
     public static function optsEstado(): array
     {
         return [
-            self::ESTADO_RASCUNHO => 'Rascunho',
+            self::ESTADO_RASCUNHO => 'Pendente',
             self::ESTADO_AGENDADO => 'Agendado',
             self::ESTADO_EM_EXECUCAO => 'Em Execução',
             self::ESTADO_CONCLUIDO => 'Concluído',
@@ -173,9 +102,6 @@ class Evento extends ActiveRecord
         ];
     }
 
-    /**
-     * @return string
-     */
     public function displayEstado(): string
     {
         return self::optsEstado()[$this->estado] ?? $this->estado;
@@ -231,88 +157,86 @@ class Evento extends ActiveRecord
         $this->estado = self::ESTADO_CANCELADO;
     }
 
-    /**
-     * Calcula a estimativa de preço do evento (espaço + serviços extra + taxas).
-     *
-     * @return array{preco_espaco: float, total_servicos: float, taxa_organizacao: float, taxa_plataforma: float, total: float}
-     */
     public function calcularEstimativa(): array
     {
         $precoEspaco = (float) ($this->local->preco_aluguer_base ?? 0.0);
-        $convidados = max(0, (int) $this->num_estimado_pessoas);
-        $totalServicos = 0.0;
+        $convidados = max(0, (int)$this->num_estimado_pessoas);
+        $precoBasePessoa = (float) ($this->tipoEvento->preco_base_pessoa ?? 0.0);
+        $totalPessoas = round($precoBasePessoa * $convidados, 2);$totalServicos = 0.0;
 
-        foreach ($this->eventoProdutos as $ep) {
-            $produto = $ep->produto;
+        foreach ($this->eventoProdutos as$ep) {
+            $produto =$ep->produto;
             if ($produto === null) {
                 continue;
             }
-            $preco = (float) $produto->preco;
+            $preco = (float)$produto->preco;
             if ($produto->tipo_cobranca === Produto::TIPO_COBRANCA_POR_PESSOA) {
-                $totalServicos += $preco * ($convidados > 0 ? $convidados : 1);
+                $totalServicos +=$preco * ($convidados > 0 ?$convidados : 1);
             } else {
-                $totalServicos += $preco;
+                $totalServicos +=$preco;
             }
         }
 
         $taxaOrganizacao = (float) ($this->taxa_fixa_organizacao ?? 100.0);
         $percentualPlataforma = (float) ($this->taxa_plataforma_percentual ?? 5.0);
-        $subtotal = $precoEspaco + $totalServicos + $taxaOrganizacao;
-        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);
-        $total = round($subtotal + $taxaPlataforma, 2);
+        $subtotal = $precoEspaco +$totalPessoas + $totalServicos +$taxaOrganizacao;
+        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);$total = round($subtotal +$taxaPlataforma, 2);
 
         return [
             'preco_espaco' => round($precoEspaco, 2),
+            'preco_base_pessoa' => round($precoBasePessoa, 2), 'total_pessoas' =>$totalPessoas,
             'total_servicos' => round($totalServicos, 2),
-            'taxa_organizacao' => round($taxaOrganizacao, 2),
-            'taxa_plataforma' => $taxaPlataforma,
+            'taxa_organizacao' => round($taxaOrganizacao, 2), 'taxa_plataforma' =>$taxaPlataforma,
             'total' => $total,
         ];
     }
 
-    /**
-     * Calcula a estimativa de preço de um orçamento antes de o evento ser gravado na BD.
-     *
-     * @param int $localId
-     * @param int $numConvidados
-     * @param int[] $servicosIds
-     * @return array{preco_espaco: float, total_servicos: float, taxa_organizacao: float, taxa_plataforma: float, total: float}
-     */
-    public static function calcularOrcamentos(int $localId, int $numConvidados, array $servicosIds = []): array
+    public static function calcularOrcamentos(int $localId, int$numConvidados, array $servicosIds = [], int$tipoEventoId = 0): array
     {
-        $local = Local::findOne(['id' => $localId, 'ativo' => 1]);
+        $local = Local::findOne(['id' => $localId, 'ativo' => 1]);$tipoEvento = $tipoEventoId > 0 ? TipoEvento::findOne($tipoEventoId) : null;
         $precoEspaco = (float) ($local->preco_aluguer_base ?? 0.0);
-        $convidados = max(0, $numConvidados);
-        $totalServicos = 0.0;
+        $convidados = max(0,$numConvidados);
+        $precoBasePessoa = (float) ($tipoEvento->preco_base_pessoa ?? 0.0);
+        $totalPessoas = round($precoBasePessoa * $convidados, 2);$totalServicos = 0.0;
 
-        $ids = array_values(array_filter(array_map('intval', $servicosIds), static fn(int $id): bool => $id > 0));
-        if (!empty($ids)) {
-            $produtos = Produto::find()
+        $ids = array_values(array_filter(array_map('intval',$servicosIds), static fn(int $id): bool =>$id > 0));
+        if (!empty($ids)) {$produtos = Produto::find()
                 ->where(['id' => $ids, 'ativo' => 1])
                 ->all();
 
-            foreach ($produtos as $produto) {
-                $preco = (float) $produto->preco;
+            foreach ($produtos as$produto) {
+                $preco = (float)$produto->preco;
                 if ($produto->tipo_cobranca === Produto::TIPO_COBRANCA_POR_PESSOA) {
-                    $totalServicos += $preco * ($convidados > 0 ? $convidados : 1);
+                    $totalServicos +=$preco * ($convidados > 0 ?$convidados : 1);
                 } else {
-                    $totalServicos += $preco;
+                    $totalServicos +=$preco;
                 }
             }
         }
 
         $taxaOrganizacao = 100.0;
         $percentualPlataforma = 5.0;
-        $subtotal = $precoEspaco + $totalServicos + $taxaOrganizacao;
-        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);
-        $total = round($subtotal + $taxaPlataforma, 2);
+        $subtotal = $precoEspaco +$totalPessoas + $totalServicos +$taxaOrganizacao;
+        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);$total = round($subtotal +$taxaPlataforma, 2);
 
         return [
             'preco_espaco' => round($precoEspaco, 2),
+            'preco_base_pessoa' => round($precoBasePessoa, 2), 'total_pessoas' =>$totalPessoas,
             'total_servicos' => round($totalServicos, 2),
-            'taxa_organizacao' => round($taxaOrganizacao, 2),
-            'taxa_plataforma' => $taxaPlataforma,
+            'taxa_organizacao' => round($taxaOrganizacao, 2), 'taxa_plataforma' =>$taxaPlataforma,
             'total' => $total,
         ];
+    }
+
+    public static function atualizarEstadosConcluidos(): int
+    {
+        return self::updateAll(
+            ['estado' => self::ESTADO_CONCLUIDO],
+            [
+                'and',
+                ['estado' => self::ESTADO_AGENDADO],
+                ['<', 'data_fim', date('Y-m-d H:i:s')],
+            ]
+        );
     }
 }

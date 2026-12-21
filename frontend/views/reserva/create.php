@@ -6,12 +6,30 @@ declare(strict_types=1);
 /** @var common\models\Evento $model */
 /** @var array<int, string> $tiposEvento */
 
+use common\models\Evento;
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
+use yii\helpers\Json;
 
 $this->title = 'Fazer Reserva';
 $this->params['breadcrumbs'][] = ['label' => 'As Minhas Reservas', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
+
+$datasOcupadas = [];
+if (!empty($model->local_id)) {
+    $datasOcupadas = Evento::find()
+        ->select('DATE(data_inicio)')
+        ->where(['local_id' => $model->local_id])
+        ->andWhere(['!=', 'estado', Evento::ESTADO_CANCELADO])
+        ->column();
+}
+
+$datasOcupadasJson = Json::encode($datasOcupadas);
+$inputDataId = Html::getInputId($model, 'data_inicio');
+
+$this->registerCssFile('https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css');
+$this->registerJsFile('https://cdn.jsdelivr.net/npm/flatpickr', ['position' => \yii\web\View::POS_END]);
+$this->registerJsFile('https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js', ['position' => \yii\web\View::POS_END]);
 ?>
 <div class="reserva-create py-5 mt-4">
     <div class="row justify-content-center">
@@ -46,9 +64,12 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
 
                         <div class="col-md-4">
-                            <?= $form->field($model, 'data_inicio')->input('date', [
-                                'min' => date('Y-m-d'),
+                            <?= $form->field($model, 'data_inicio')->textInput([
+                                'class' => 'form-control',
+                                'placeholder' => 'Escolha o dia...',
+                                'autocomplete' => 'off',
                                 'value' => $model->data_inicio ? date('Y-m-d', strtotime($model->data_inicio)) : '',
+                                'style' => 'min-height: 44px; color: var(--text-dark); background-color: #fff;',
                             ])->label('Dia do Evento') ?>
                         </div>
 
@@ -81,3 +102,16 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 </div>
+<?php
+$js = <<<JS
+flatpickr('#{$inputDataId}', {
+    locale: 'pt',
+    dateFormat: 'Y-m-d',
+    altInput: true,
+    altFormat: 'd/m/Y',
+    minDate: 'today',
+    disable: {$datasOcupadasJson}
+});
+JS;
+$this->registerJs($js, \yii\web\View::POS_READY);
+?>

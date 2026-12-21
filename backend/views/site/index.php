@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use common\models\Evento;
 use yii\helpers\Html;
 
 $totalLocais = (int)($totalLocais ?? 0);
@@ -9,8 +10,13 @@ $locaisAtivos = (int)($locaisAtivos ?? 0);
 $totalUtilizadores = (int)($totalUtilizadores ?? 0);
 $capacidadeTotal = (int)($capacidadeTotal ?? 0);
 $ultimosLocais = $ultimosLocais ?? [];
-$ultimosEventos = $ultimosEventos ?? [];
 $ultimosTiposEvento = $ultimosTiposEvento ?? [];
+
+$pedidosPendentes = Evento::find()
+    ->with(['cliente', 'local', 'tipoEvento'])
+    ->where(['estado' => Evento::ESTADO_RASCUNHO])
+    ->orderBy(['criado_em' => SORT_ASC])
+    ->all();
 
 $this->title = 'Painel de Controlo';
 ?>
@@ -75,6 +81,72 @@ $this->title = 'Painel de Controlo';
 
     <div class="row">
         <section class="col-lg-8">
+            <div class="box box-warning">
+                <div class="box-header with-border">
+                    <i class="fa fa-clock-o"></i>
+                    <h3 class="box-title">
+                        Pedidos de Reserva Pendentes
+                        <span class="label label-warning" style="margin-left: 8px;"><?= count($pedidosPendentes) ?></span>
+                    </h3>
+                </div>
+
+                <div class="box-body table-responsive no-padding">
+                    <?php if (empty($pedidosPendentes)): ?>
+                        <div style="padding: 20px;">
+                            <p class="text-muted text-center" style="margin: 0;">Não existem pedidos de reserva pendentes de aprovação.</p>
+                        </div>
+                    <?php else: ?>
+                        <table class="table table-hover table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Evento</th>
+                                    <th>Cliente</th>
+                                    <th>Espaço</th>
+                                    <th>Data</th>
+                                    <th>Convidados</th>
+                                    <th class="text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($pedidosPendentes as $pedido): ?>
+                                    <tr>
+                                        <td><strong><?= Html::encode($pedido->titulo ?? ('Evento #' . $pedido->id)) ?></strong></td>
+                                        <td><?= Html::encode($pedido->cliente->username ?? 'N/D') ?></td>
+                                        <td><?= Html::encode($pedido->local->nome ?? 'N/D') ?></td>
+                                        <td><?= !empty($pedido->data_inicio) ? Yii::$app->formatter->asDate($pedido->data_inicio, 'php:d/m/Y') : 'N/D' ?></td>
+                                        <td><?= (int) $pedido->num_estimado_pessoas ?> pessoas</td>
+                                        <td class="text-right" style="white-space: nowrap;">
+                                            <?= Html::a('<i class="fa fa-eye"></i>', ['/evento/view', 'id' => $pedido->id], [
+                                                'class' => 'btn btn-default btn-xs',
+                                                'title' => 'Ver detalhes',
+                                            ]) ?>
+                                            <?= Html::a('<i class="fa fa-check"></i> Aprovar', ['/evento/aprovar', 'id' => $pedido->id], [
+                                                'class' => 'btn btn-success btn-xs',
+                                                'data' => [
+                                                    'confirm' => 'Aprovar este pedido? Outros pedidos pendentes para o mesmo espaço e dia serão cancelados.',
+                                                    'method' => 'post',
+                                                ],
+                                            ]) ?>
+                                            <?= Html::a('<i class="fa fa-times"></i> Recusar', ['/evento/recusar', 'id' => $pedido->id], [
+                                                'class' => 'btn btn-danger btn-xs',
+                                                'data' => [
+                                                    'confirm' => 'Tem a certeza que pretende recusar este pedido?',
+                                                    'method' => 'post',
+                                                ],
+                                            ]) ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+                </div>
+
+                <div class="box-footer clearfix">
+                    <?= Html::a('Ver todos os eventos', ['/evento/index'], ['class' => 'btn btn-sm btn-default pull-right']) ?>
+                </div>
+            </div>
+
             <div class="box box-primary">
                 <div class="box-header with-border">
                     <i class="fa fa-building-o"></i>
@@ -133,55 +205,6 @@ $this->title = 'Painel de Controlo';
 
             <div class="box box-primary">
                 <div class="box-header with-border">
-                    <i class="fa fa-calendar"></i>
-                    <h3 class="box-title">Últimos Eventos</h3>
-                </div>
-
-                <div class="box-body table-responsive no-padding">
-                    <?php if (empty($ultimosEventos)): ?>
-                        <div style="padding: 20px;">
-                            <p class="text-muted" style="margin: 0;">Ainda não existem eventos registados na plataforma.</p>
-                        </div>
-                    <?php else: ?>
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Evento</th>
-                                    <th>Cliente</th>
-                                    <th>Espaço</th>
-                                    <th>Data</th>
-                                    <th>Estado</th>
-                                    <th class="text-right">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($ultimosEventos as $evento): ?>
-                                    <tr>
-                                        <td><strong><?= Html::encode($evento->titulo ?? ('Evento #' . $evento->id)) ?></strong></td>
-                                        <td><?= Html::encode($evento->cliente->username ?? 'N/D') ?></td>
-                                        <td><?= Html::encode($evento->local->nome ?? 'N/D') ?></td>
-                                        <td><?= !empty($evento->data_inicio) ? Yii::$app->formatter->asDate($evento->data_inicio, 'php:d/m/Y') : 'N/D' ?></td>
-                                        <td>
-                                            <span class="label label-info"><?= Html::encode($evento->displayEstado()) ?></span>
-                                        </td>
-                                        <td class="text-right">
-                                            <?= Html::a('<i class="fa fa-eye"></i>', ['/evento/view', 'id' => $evento->id], ['class' => 'btn btn-default btn-xs', 'title' => 'Ver']) ?>
-                                            <?= Html::a('<i class="fa fa-pencil"></i>', ['/evento/update', 'id' => $evento->id], ['class' => 'btn btn-default btn-xs', 'title' => 'Editar']) ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    <?php endif; ?>
-                </div>
-
-                <div class="box-footer clearfix">
-                    <?= Html::a('Ver todos os eventos', ['/evento/index'], ['class' => 'btn btn-sm btn-default pull-right']) ?>
-                </div>
-            </div>
-
-            <div class="box box-primary">
-                <div class="box-header with-border">
                     <i class="fa fa-tags"></i>
                     <h3 class="box-title">Últimos Tipos de Evento</h3>
                     <div class="box-tools pull-right">
@@ -227,5 +250,4 @@ $this->title = 'Painel de Controlo';
             </div>
         </section>
     </div>
-
 </div>
