@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use common\models\Evento;
+use common\models\Fatura;
 use yii\bootstrap5\Modal;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -56,6 +57,13 @@ $estadoAtual = $estadoAtual ?? null;
                 $local = $reserva->local;
                 $fotoCapa = $local?->foto_capa_url ?: ($local?->localFotos[0]->foto_url ?? null);
                 $estimativa = $reserva->calcularEstimativa();
+                $faturaAtiva = null;
+                foreach ($reserva->faturas as $fatura) {
+                    if ($fatura->estado !== Fatura::ESTADO_ANULADA) {
+                        $faturaAtiva = $fatura;
+                        break;
+                    }
+                }
                 $badgeStyle = match ($reserva->estado) {
                     Evento::ESTADO_RASCUNHO => 'background-color: #b45309; color: #ffffff;',
                     Evento::ESTADO_AGENDADO => 'background-color: #2d6a4f; color: #ffffff;',
@@ -146,6 +154,12 @@ $estadoAtual = $estadoAtual ?? null;
                                     'class' => 'btn btn-outline-burgundy btn-sm w-100 d-inline-flex align-items-center justify-content-center',
                                     'style' => 'min-height: 38px; border-radius: 8px; font-weight: 600;',
                                 ]) ?>
+                                <?php if ($faturaAtiva !== null): ?>
+                                    <?= Html::a('Ver Fatura', ['/fatura/view', 'id' => $faturaAtiva->id], [
+                                        'class' => 'btn btn-burgundy btn-sm w-100 d-inline-flex align-items-center justify-content-center',
+                                        'style' => 'min-height: 38px; border-radius: 8px; font-weight: 600;',
+                                    ]) ?>
+                                <?php endif; ?>
                                 <?php if ($reserva->estado === Evento::ESTADO_RASCUNHO): ?>
                                     <div class="d-flex gap-2">
                                         <?= Html::a('Editar', ['update', 'id' => $reserva->id], [

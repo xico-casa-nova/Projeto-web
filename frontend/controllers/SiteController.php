@@ -23,9 +23,6 @@ use yii\web\Controller;
 use yii\web\ErrorAction;
 use yii\web\Response;
 
-/**
- * Site controller
- */
 class SiteController extends Controller
 {
     public function __construct(
@@ -37,9 +34,6 @@ class SiteController extends Controller
         parent::__construct($id, $module, $config);
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function behaviors(): array
     {
         return [
@@ -68,9 +62,6 @@ class SiteController extends Controller
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function actions(): array
     {
         return [
@@ -84,11 +75,6 @@ class SiteController extends Controller
         ];
     }
 
-    /**
-     * Displays homepage.
-     *
-     * @return string
-     */
     public function actionIndex(): string
     {
         $locais = Local::find()
@@ -105,11 +91,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Logs in a user.
-     *
-     * @return string|Response
-     */
     public function actionLogin(): string|Response
     {
         if (!Yii::$app->user->isGuest) {
@@ -129,11 +110,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Logs out the current user.
-     *
-     * @return Response
-     */
     public function actionLogout(): Response
     {
         Yii::$app->user->logout();
@@ -141,11 +117,6 @@ class SiteController extends Controller
         return $this->goHome();
     }
 
-    /**
-     * Displays contact page.
-     *
-     * @return string|Response
-     */
     public function actionContact(): string|Response
     {
         $model = new ContactForm();
@@ -172,30 +143,18 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Displays about page.
-     *
-     * @return string
-     */
     public function actionAbout(): string
     {
         return $this->render('about');
     }
 
-    /*public function actionEspacos(): string
-    {
-
-        return $this->render('espacos');
-    }*/
-
     public function actionEspacos(): string
     {
-
         $request = Yii::$app->request;
         $cidade = trim((string)$request->get('cidade', ''));
         $capacidadeMin = (int)$request->get('capacidade', 0);
 
-        $query = Local::find() //Manda ir buscar os locais na base de dados ao ir ao model Local.php
+        $query = Local::find()
             ->with(['localFotos' => function ($query) {
                 $query->orderBy(['ordem' => SORT_ASC]);
             }])
@@ -218,9 +177,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Exibe os detalhes de um espaço específico.
-     */
     public function actionEspacoDetalhe(int $id): string
     {
         $local = Local::find()
@@ -256,11 +212,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Signs user up.
-     *
-     * @return string|Response
-     */
     public function actionSignup(): string|Response
     {
         $model = new SignupForm();
@@ -272,8 +223,8 @@ class SiteController extends Controller
         );
 
         if ($signed) {
-            Yii::$app->session->setFlash('success', 'Thank you for registration. Please check your inbox for verification email.');
-            return $this->goHome();
+            Yii::$app->session->setFlash('success', 'Registo efetuado com sucesso! Já pode iniciar sessão.');
+            return $this->redirect(['login']);
         }
 
         return $this->render('signup', [
@@ -281,11 +232,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Requests password reset.
-     *
-     * @return string|Response
-     */
     public function actionRequestPasswordReset(): string|Response
     {
         $model = new PasswordResetRequestForm();
@@ -311,13 +257,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Resets password.
-     *
-     * @param string $token
-     * @return string|Response
-     * @throws BadRequestHttpException
-     */
     public function actionResetPassword(string $token): string|Response
     {
         try {
@@ -337,13 +276,6 @@ class SiteController extends Controller
         ]);
     }
 
-    /**
-     * Verify email address
-     *
-     * @param string $token
-     * @return Response
-     * @throws BadRequestHttpException
-     */
     public function actionVerifyEmail(string $token): Response
     {
         try {
@@ -361,11 +293,6 @@ class SiteController extends Controller
         return $this->goHome();
     }
 
-    /**
-     * Resend verification email
-     *
-     * @return string|Response
-     */
     public function actionResendVerificationEmail(): string|Response
     {
         $model = new ResendVerificationEmailForm();

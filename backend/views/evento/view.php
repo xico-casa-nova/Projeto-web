@@ -46,6 +46,19 @@ $tipoEventoNome = $tipoEvento !== null
                         ],
                     ]) ?>
                 <?php endif; ?>
+                <?php if ($faturaExistente !== null): ?>
+                    <?= Html::a('<i class="fa fa-file-text-o"></i> Ver Fatura', ['/fatura/view', 'id' => $faturaExistente->id], [
+                        'class' => 'btn btn-info btn-sm',
+                    ]) ?>
+                <?php elseif ($model->estado === Evento::ESTADO_AGENDADO): ?>
+                    <?= Html::a('<i class="fa fa-file-text-o"></i> Emitir Fatura', ['emitir-fatura', 'id' => $model->id], [
+                        'class' => 'btn btn-primary btn-sm',
+                        'data' => [
+                            'confirm' => 'Emitir fatura para este evento aprovado?',
+                            'method' => 'post',
+                        ],
+                    ]) ?>
+                <?php endif; ?>
                 <?= Html::a('<i class="fa fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-default btn-sm']) ?>
                 <?= Html::a('<i class="fa fa-trash"></i> Eliminar', ['delete', 'id' => $model->id], [
                     'class' => 'btn btn-danger btn-sm',

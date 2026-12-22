@@ -50,18 +50,6 @@ $eventLinks = [
                     </ul>
                 </nav>
             </div>
-
-            <div class="col-lg-2 col-md-6">
-                <h2 class="footer-heading">Eventos</h2>
-                <ul class="list-unstyled footer-links d-flex flex-column gap-2 mb-0">
-                    <?php foreach ($eventLinks as $item): ?>
-                        <li>
-                            <?= Html::a($item['label'], $item['url'], ['class' => 'footer-link']) ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-
             <div class="col-lg-3 col-md-6">
                 <h2 class="footer-heading">Área de Cliente</h2>
                 <ul class="list-unstyled footer-links d-flex flex-column gap-2 mb-0">

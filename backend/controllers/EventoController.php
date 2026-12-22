@@ -3,6 +3,7 @@
 namespace backend\controllers;
 
 use common\models\Evento;
+use common\models\Fatura;
 use backend\models\EventoSearch;
 use Yii;
 use yii\filters\AccessControl;
@@ -21,7 +22,7 @@ class EventoController extends Controller
                     'class' => AccessControl::class,
                     'rules' => [
                         [
-                            'actions' => ['index', 'view'],
+                            'actions' => ['index', 'view', 'emitir-fatura'],
                             'allow' => true,
                             'roles' => ['admin', 'gestor'],
                         ],
@@ -48,6 +49,7 @@ class EventoController extends Controller
                         'delete' => ['POST'],
                         'aprovar' => ['POST'],
                         'recusar' => ['POST'],
+                        'emitir-fatura' => ['POST'],
                     ],
                 ],
             ]
@@ -69,8 +71,15 @@ class EventoController extends Controller
 
     public function actionView($id)
     {
+        $model = $this->findModel($id);
+        $faturaExistente = Fatura::find()
+            ->where(['evento_id' => $model->id])
+            ->andWhere(['!=', 'estado', Fatura::ESTADO_ANULADA])
+            ->one();
+
         return $this->render('view', [
-            'model' => $this->findModel($id),
+            'model' => $model,
+            'faturaExistente' => $faturaExistente,
         ]);
     }
 
@@ -129,6 +138,20 @@ class EventoController extends Controller
 
         Yii::$app->session->setFlash('success', 'Pedido de reserva recusado.');
         return $this->redirect(Yii::$app->request->referrer ?: ['index']);
+    }
+
+    public function actionEmitirFatura($id)
+    {
+        $model = $this->findModel($id);
+
+        try {
+            $fatura = Fatura::gerarAPartirDeEvento($model);
+            Yii::$app->session->setFlash('success', 'Fatura #' . $fatura->id . ' emitida com sucesso.');
+            return $this->redirect(['/fatura/view', 'id' => $fatura->id]);
+        } catch (\Throwable $e) {
+            Yii::$app->session->setFlash('error', $e->getMessage());
+            return $this->redirect(['view', 'id' => $model->id]);
+        }
     }
 
     public function actionDelete($id)

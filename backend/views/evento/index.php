@@ -11,7 +11,11 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="evento-index">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <?php if (!empty(Yii::$app->request->queryParams['EventoSearch'])): ?>
+        <p>
+            <?= Html::a('Ver todos os eventos', ['index'], ['class' => 'btn btn-default btn-sm']) ?>
+        </p>
+    <?php endif; ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,

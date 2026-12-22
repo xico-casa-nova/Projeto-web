@@ -37,6 +37,12 @@ use yii\helpers\Html;
                         'url' => ['/evento/index'],
                     ],
                     [
+                        'label' => 'Faturas',
+                        'icon' => 'file-text-o',
+                        'url' => ['/fatura/index'],
+                        'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('gestor'),
+                    ],
+                    [
                         'label' => 'Tipos de Evento',
                         'icon' => 'tags',
                         'url' => ['/tipo-evento/index'],

@@ -83,6 +83,14 @@ class UserController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+                $auth = Yii::$app->authManager;
+                if ($auth !== null && empty($auth->getRolesByUser($model->userId))) {
+                    $role = $auth->getRole('utilizador');
+                    if ($role !== null) {
+                        $auth->assign($role, $model->userId);
+                    }
+                }
+
                 Yii::$app->session->setFlash('success', 'Utilizador criado com sucesso.');
                 return $this->redirect(['view', 'id' => $model->userId]);
             }
@@ -92,6 +100,7 @@ class UserController extends Controller
             'model' => $model,
         ]);
     }
+
 
     /**
      * Updates an existing User model.

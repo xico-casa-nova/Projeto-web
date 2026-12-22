@@ -144,11 +144,6 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
         <div class="col-lg-4">
             <aside class="card border-0 shadow-sm sticky-lg-top" style="top: 90px; background-color: var(--card-bg); border: 1px solid rgba(31, 25, 22, 0.12) !important; border-radius: 12px;" aria-label="Resumo do espaço e reserva">
                 <div class="card-body p-4">
-                    <span class="badge d-inline-flex align-items-center gap-1 mb-2 px-3 py-2" style="background-color: var(--bg-color); color: var(--burgundy); font-weight: 700;">
-                        <?= $icons['check'] ?>
-                        <span>Espaço Verificado EventLink</span>
-                    </span>
-
                     <h1 class="h3 font-serif fw-bold mb-2" style="color: var(--text-dark);">
                         <?= Html::encode($local->nome) ?>
                     </h1>

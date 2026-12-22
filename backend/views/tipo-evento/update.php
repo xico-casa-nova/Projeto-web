@@ -2,17 +2,12 @@
 
 use yii\helpers\Html;
 
-/** @var yii\web\View $this */
-/** @var common\models\TipoEvento $model */
-
-$this->title = 'Update Tipo Evento: ' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Tipo Eventos', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->title = 'Editar Tipo de Evento: ' . $model->nome;
+$this->params['breadcrumbs'][] = ['label' => 'Tipos de Evento', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => $model->nome, 'url' => ['view', 'id' => $model->id]];
+$this->params['breadcrumbs'][] = 'Editar';
 ?>
 <div class="tipo-evento-update">
-
-    <h1><?= Html::encode($this->title) ?></h1>
 
     <?= $this->render('_form', [
         'model' => $model,

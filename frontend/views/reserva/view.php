@@ -85,7 +85,7 @@ $badgeStyle = match ($model->estado) {
                         <div class="d-flex flex-wrap gap-2 justify-content-end">
                             <?= Html::a('Editar Reserva', ['update', 'id' => $model->id], ['class' => 'btn btn-burgundy']) ?>
                             <?= Html::a('Cancelar Pedido', ['cancel', 'id' => $model->id], [
-                                'class' => 'btn btn-outline-danger',
+                                'class' => 'btn btn-cancelar-suave btn-sm align-items-center justify-content-center js-btn-cancelar',
                                 'data' => [
                                     'confirm' => 'Tem a certeza que pretende cancelar este pedido de reserva?',
                                     'method' => 'post',
