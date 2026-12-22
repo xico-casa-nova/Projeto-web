@@ -9,8 +9,15 @@ use yii\helpers\Console;
 use common\rbac\OwnEventRule;
 use common\rbac\PendingEventRequestRule;
 
+/**
+ * Gestão de RBAC granular via CLI.
+ */
 class RbacController extends Controller
 {
+    /**
+     * Inicializa roles e permissões granulares CRUD.
+     * Comando: php yii rbac/init
+     */
     public function actionInit(): int
     {
         $auth = Yii::$app->authManager;
@@ -24,25 +31,26 @@ class RbacController extends Controller
         $auth->add($pendingRequestRule);
         $this->stdout("A criar permissões granulares...\n");
         $permissions = [
-            'createUser' => 'Criar utilizadores',
-            'viewUser' => 'Visualizar utilizadores',
-            'updateUser' => 'Editar utilizadores',
-            'deleteUser' => 'Eliminar/desativar utilizadores',
-            'createLocal' => 'Criar locais',
-            'viewLocal' => 'Visualizar locais',
-            'updateLocal' => 'Editar locais',
-            'deleteLocal' => 'Eliminar locais',
-            'createEvent' => 'Criar pedidos de eventos',
-            'viewOwnEvents' => 'Ver os próprios eventos',
-            'viewEventRequests' => 'Ver pedidos de eventos pendentes',
-            'acceptEventRequest' => 'Aceitar pedidos de eventos pendentes',
-            'rejectEventRequest' => 'Recusar pedidos de eventos pendentes',
-            'deleteEvent' => 'Eliminar eventos',
+            'createUser'    => 'Criar utilizadores',
+            'viewUser'      => 'Visualizar utilizadores',
+            'updateUser'    => 'Editar utilizadores',
+            'deleteUser'    => 'Eliminar/desativar utilizadores',
+            'createLocal'   => 'Criar locais',
+            'viewLocal'     => 'Visualizar locais',
+            'updateLocal'   => 'Editar locais',
+            'deleteLocal'   => 'Eliminar locais',
+            'createEvent'         => 'Criar pedidos de eventos',
+            'viewOwnEvents'       => 'Ver os próprios eventos',
+            'viewEventRequests'   => 'Ver pedidos de eventos pendentes',
+            'acceptEventRequest'  => 'Aceitar pedidos de eventos pendentes',
+            'rejectEventRequest'  => 'Recusar pedidos de eventos pendentes',
+            'updateEvent'         => 'Editar eventos',
+            'deleteEvent'         => 'Eliminar eventos',
             'manageProducts' => 'Gerir produtos e catálogo',
-            'viewInvoices' => 'Visualizar faturas',
+            'viewInvoices'   => 'Visualizar faturas',
             'manageInvoices' => 'Emitir e gerir faturas',
             'accessBackend' => 'Aceder à área de administração (Back-office)',
-            'manageRbac' => 'Gerir roles, regras e permissões do sistema',
+            'manageRbac'    => 'Gerir roles, regras e permissões do sistema',
         ];
 
         $p = [];
@@ -59,7 +67,6 @@ class RbacController extends Controller
             $auth->add($perm);
             $p[$name] = $perm;
         }
-
         $manageEvents = $auth->createPermission('manageEvents');
         $manageEvents->description = 'Gestão completa de reservas';
         $auth->add($manageEvents);
@@ -67,6 +74,8 @@ class RbacController extends Controller
         $auth->addChild($manageEvents, $p['acceptEventRequest']);
         $auth->addChild($manageEvents, $p['rejectEventRequest']);
         $auth->addChild($manageEvents, $p['deleteEvent']);
+
+
 
         $manageUsers = $auth->createPermission('manageUsers');
         $manageUsers->description = 'Gestão completa de utilizadores';
@@ -83,16 +92,13 @@ class RbacController extends Controller
         $auth->addChild($manageLocations, $p['viewLocal']);
         $auth->addChild($manageLocations, $p['updateLocal']);
         $auth->addChild($manageLocations, $p['deleteLocal']);
-
         $this->stdout("A configurar roles e heranças...\n");
-
         $user = $auth->createRole('user');
         $user->description = 'Cliente / Utilizador normal do Front-office';
         $auth->add($user);
         $auth->addChild($user, $p['createEvent']);
         $auth->addChild($user, $p['viewOwnEvents']);
         $auth->addChild($user, $p['viewLocal']);
-
         $gestor = $auth->createRole('gestor');
         $gestor->description = 'Gestor de eventos e conteúdos';
         $auth->add($gestor);
@@ -100,12 +106,9 @@ class RbacController extends Controller
         $auth->addChild($gestor, $p['viewEventRequests']);
         $auth->addChild($gestor, $p['acceptEventRequest']);
         $auth->addChild($gestor, $p['rejectEventRequest']);
-        $auth->addChild($gestor, $p['createLocal']);
-        $auth->addChild($gestor, $p['viewLocal']);
-        $auth->addChild($gestor, $p['updateLocal']);
+        $auth->addChild($gestor, $manageLocations);
         $auth->addChild($gestor, $p['manageProducts']);
         $auth->addChild($gestor, $p['viewInvoices']);
-
         $admin = $auth->createRole('admin');
         $admin->description = 'Administrador do sistema com acesso total';
         $auth->add($admin);
@@ -113,7 +116,6 @@ class RbacController extends Controller
         $auth->addChild($admin, $gestor);
         $auth->addChild($admin, $manageUsers);
         $auth->addChild($admin, $manageEvents);
-        $auth->addChild($admin, $manageLocations);
         $auth->addChild($admin, $p['manageInvoices']);
         $auth->addChild($admin, $p['manageRbac']);
 
@@ -121,6 +123,10 @@ class RbacController extends Controller
         return ExitCode::OK;
     }
 
+    /**
+     * Atribui uma role a um utilizador.
+     * Exemplo: php yii rbac/assign gestor 4
+     */
     public function actionAssign(string $roleName, int $userId): int
     {
         $auth = Yii::$app->authManager;
@@ -141,6 +147,10 @@ class RbacController extends Controller
         return ExitCode::OK;
     }
 
+    /**
+     * Remove uma role de um utilizador.
+     * Exemplo: php yii rbac/revoke gestor 4
+     */
     public function actionRevoke(string $roleName, int $userId): int
     {
         $auth = Yii::$app->authManager;

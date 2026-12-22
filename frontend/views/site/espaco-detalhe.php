@@ -29,8 +29,9 @@ $icons = [
     'calendar' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
     'users' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     'mapPin' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
-    'services' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>',
-    'climate' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+    'catering' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    'garden' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M12 22v-7"/><path d="M7 15a5 5 0 0 1 10 0Z"/><path d="M8.5 10a3.5 3.5 0 0 1 7 0Z"/><path d="M10 6a2 2 0 0 1 4 0Z"/></svg>',
+    'parking' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>',
     'clock' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
     'tag' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
     'check' => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>',
@@ -126,16 +127,16 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
                         <span><?= Html::encode($local->cidade) ?><?= $local->codigo_postal ? ' (' . Html::encode($local->codigo_postal) . ')' : '' ?></span>
                     </div>
                     <div class="col-md-4 d-flex align-items-center gap-2">
-                        <span style="color: var(--burgundy);"><?= $icons['services'] ?></span>
-                        <span>Serviços extra no pedido</span>
+                        <span style="color: var(--burgundy);"><?= $icons['catering'] ?></span>
+                        <span>Espaço preparado para catering</span>
                     </div>
                     <div class="col-md-4 d-flex align-items-center gap-2">
-                        <span style="color: var(--burgundy);"><?= $icons['climate'] ?></span>
-                        <span>Espaço climatizado</span>
+                        <span style="color: var(--burgundy);"><?= $icons['garden'] ?></span>
+                        <span>Zona exterior / jardim</span>
                     </div>
                     <div class="col-md-4 d-flex align-items-center gap-2">
-                        <span style="color: var(--burgundy);"><?= $icons['clock'] ?></span>
-                        <span>Confirmação em até 24h</span>
+                        <span style="color: var(--burgundy);"><?= $icons['parking'] ?></span>
+                        <span>Estacionamento disponível</span>
                     </div>
                 </div>
             </section>
@@ -241,7 +242,7 @@ $fotosSecundarias = array_slice($fotos, 1, 3);
                     'maxlength' => true,
                     'class' => 'form-control',
                     'style' => 'min-height: 44px; color: var(--text-dark);',
-                    'placeholder' => 'Ex.: Casamento João e Ana, Festa Rui, Evento Empresa...',
+                    'placeholder' => 'Ex.: Casamento, Festa de Aniversário, Evento Corporativo...',
                 ])->label('Título do Evento', ['class' => 'form-label fw-semibold', 'style' => 'color: var(--text-dark);']) ?>
             </div>
 

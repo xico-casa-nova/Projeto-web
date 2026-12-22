@@ -48,27 +48,6 @@ $this->params['breadcrumbs'][] = $this->title;
                 'label' => 'Título',
             ],
             [
-                'attribute' => 'estado',
-                'label' => 'Estado',
-                'format' => 'raw',
-                'filter' => Evento::optsEstado(),
-                'value' => function (Evento $model) {
-                    $labelClass = match ($model->estado) {
-                        Evento::ESTADO_RASCUNHO => 'label-warning',
-                        Evento::ESTADO_AGENDADO => 'label-success',
-                        Evento::ESTADO_EM_EXECUCAO => 'label-info',
-                        Evento::ESTADO_CONCLUIDO => 'label-default',
-                        Evento::ESTADO_CANCELADO => 'label-danger',
-                        Evento::ESTADO_RECUSADO => 'label-danger',
-                        default => 'label-primary',
-                    };
-
-                    return Html::tag('span', Html::encode($model->displayEstado()), [
-                        'class' => 'label ' . $labelClass,
-                    ]);
-                },
-            ],
-            [
                 'header' => 'Ações',
                 'class' => ActionColumn::class,
                 'template' => '{view} {delete}',

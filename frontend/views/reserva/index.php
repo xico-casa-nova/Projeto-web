@@ -56,14 +56,6 @@ $estadoAtual = $estadoAtual ?? null;
                 $local = $reserva->local;
                 $fotoCapa = $local?->foto_capa_url ?: ($local?->localFotos[0]->foto_url ?? null);
                 $estimativa = $reserva->calcularEstimativa();
-                $badgeStyle = match ($reserva->estado) {
-                    Evento::ESTADO_RASCUNHO => 'background-color: #b45309; color: #ffffff;',
-                    Evento::ESTADO_AGENDADO => 'background-color: #2d6a4f; color: #ffffff;',
-                    Evento::ESTADO_CONCLUIDO => 'background-color: #4b5563; color: #ffffff;',
-                    Evento::ESTADO_CANCELADO => 'background-color: #7a2222; color: #ffffff;',
-                    Evento::ESTADO_RECUSADO => 'background-color: #991b1b; color: #ffffff;',
-                    default => 'background-color: var(--burgundy); color: #ffffff;',
-                };
                 ?>
                 <div class="col-md-6 col-lg-4">
                     <article class="card h-100 border-0 shadow-sm overflow-hidden" style="background-color: var(--card-bg); border-radius: 12px;">
@@ -77,7 +69,7 @@ $estadoAtual = $estadoAtual ?? null;
 
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge text-uppercase px-2 py-1" style="<?= $badgeStyle ?>">
+                                <span class="badge text-uppercase px-2 py-1" style="background-color: var(--burgundy); color: #ffffff;">
                                     <?= Html::encode($reserva->displayEstado()) ?>
                                 </span>
 
@@ -112,9 +104,9 @@ $estadoAtual = $estadoAtual ?? null;
                                 </div>
                             <?php endif; ?>
 
-                            <div class="p-3 rounded-2 small mb-3" style="background-color: var(--bg-color); color: var(--text-dark);">
-                                <strong class="d-block mb-1" style="color: var(--burgundy);">Serviços Extra:</strong>
-                                <?php if (!empty($reserva->eventoProdutos)): ?>
+                            <?php if (!empty($reserva->eventoProdutos)): ?>
+                                <div class="p-3 rounded-2 small mb-3" style="background-color: var(--bg-color); color: var(--text-dark);">
+                                    <strong class="d-block mb-1" style="color: var(--burgundy);">Serviços Extra:</strong>
                                     <ul class="list-unstyled mb-0">
                                         <?php foreach ($reserva->eventoProdutos as $ep): ?>
                                             <li class="d-flex justify-content-between gap-2">
@@ -123,10 +115,8 @@ $estadoAtual = $estadoAtual ?? null;
                                             </li>
                                         <?php endforeach; ?>
                                     </ul>
-                                <?php else: ?>
-                                    <span class="text-muted">Nenhum serviço extra selecionado.</span>
-                                <?php endif; ?>
-                            </div>
+                                </div>
+                            <?php endif; ?>
 
                             <div class="p-3 rounded-2 small mb-3 d-flex justify-content-between align-items-center" style="background-color: var(--bg-color); border: 1px solid var(--burgundy); color: var(--text-dark);">
                                 <strong>Total Estimado:</strong>

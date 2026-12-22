@@ -6,11 +6,10 @@ use common\models\Evento;
 use yii\helpers\Html;
 
 $totalLocais = (int)($totalLocais ?? 0);
-$totalEventos = (int)($totalEventos ?? 0);
+$locaisAtivos = (int)($locaisAtivos ?? 0);
 $totalUtilizadores = (int)($totalUtilizadores ?? 0);
 $capacidadeTotal = (int)($capacidadeTotal ?? 0);
 $ultimosLocais = $ultimosLocais ?? [];
-$ultimosEventos = $ultimosEventos ?? [];
 $ultimosTiposEvento = $ultimosTiposEvento ?? [];
 
 $pedidosPendentes = Evento::find()
@@ -39,11 +38,11 @@ $this->title = 'Painel de Controlo';
         <div class="col-lg-3 col-xs-6">
             <div class="small-box bg-green">
                 <div class="inner">
-                    <h3><?= $totalEventos ?></h3>
-                    <p>Eventos Totais</p>
+                    <h3><?= $locaisAtivos ?></h3>
+                    <p>Espaços Ativos</p>
                 </div>
                 <div class="icon">
-                    <i class="fa fa-calendar"></i>
+                    <i class="fa fa-check-circle"></i>
                 </div>
                 <?= Html::a('Ver eventos <i class="fa fa-arrow-circle-right"></i>', ['/evento/index'], ['class' => 'small-box-footer']) ?>
             </div>
@@ -124,7 +123,7 @@ $this->title = 'Painel de Controlo';
                                             <?= Html::a('<i class="fa fa-check"></i> Aprovar', ['/evento/aprovar', 'id' => $pedido->id], [
                                                 'class' => 'btn btn-success btn-xs',
                                                 'data' => [
-                                                    'confirm' => 'Aprovar este pedido? Outros pedidos pendentes para o mesmo espaço e dia serão recusados automaticamente.',
+                                                    'confirm' => 'Aprovar este pedido? Outros pedidos pendentes para o mesmo espaço e dia serão cancelados.',
                                                     'method' => 'post',
                                                 ],
                                             ]) ?>
@@ -135,67 +134,6 @@ $this->title = 'Painel de Controlo';
                                                     'method' => 'post',
                                                 ],
                                             ]) ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    <?php endif; ?>
-                </div>
-
-                <div class="box-footer clearfix">
-                    <?= Html::a('Ver todos os pedidos de eventos', ['/evento/index', 'EventoSearch[estado]' => Evento::ESTADO_RASCUNHO], ['class' => 'btn btn-sm btn-default pull-right']) ?>
-                </div>
-            </div>
-
-            <div class="box box-success">
-                <div class="box-header with-border">
-                    <i class="fa fa-calendar"></i>
-                    <h3 class="box-title">Últimos Eventos</h3>
-                </div>
-
-                <div class="box-body table-responsive no-padding">
-                    <?php if (empty($ultimosEventos)): ?>
-                        <div style="padding: 20px;">
-                            <p class="text-muted text-center" style="margin: 0;">Ainda não existem eventos registados na plataforma.</p>
-                        </div>
-                    <?php else: ?>
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Título</th>
-                                    <th>Cliente</th>
-                                    <th>Espaço</th>
-                                    <th>Data</th>
-                                    <th>Estado</th>
-                                    <th class="text-right">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($ultimosEventos as $evento): ?>
-                                    <?php
-                                    $labelClass = match ($evento->estado) {
-                                        Evento::ESTADO_RASCUNHO => 'label-warning',
-                                        Evento::ESTADO_AGENDADO => 'label-success',
-                                        Evento::ESTADO_EM_EXECUCAO => 'label-info',
-                                        Evento::ESTADO_CONCLUIDO => 'label-default',
-                                        Evento::ESTADO_CANCELADO => 'label-danger',
-                                        Evento::ESTADO_RECUSADO => 'label-danger',
-                                        default => 'label-primary',
-                                    };
-                                    ?>
-                                    <tr>
-                                        <td><strong><?= Html::encode($evento->titulo ?? ('Evento #' . $evento->id)) ?></strong></td>
-                                        <td><?= Html::encode($evento->cliente->username ?? 'N/D') ?></td>
-                                        <td><?= Html::encode($evento->local->nome ?? 'N/D') ?></td>
-                                        <td><?= !empty($evento->data_inicio) ? Yii::$app->formatter->asDate($evento->data_inicio, 'php:d/m/Y') : 'N/D' ?></td>
-                                        <td>
-                                            <span class="label <?= $labelClass ?>">
-                                                <?= Html::encode($evento->displayEstado()) ?>
-                                            </span>
-                                        </td>
-                                        <td class="text-right">
-                                            <?= Html::a('<i class="fa fa-eye"></i>', ['/evento/view', 'id' => $evento->id], ['class' => 'btn btn-default btn-xs', 'title' => 'Ver']) ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

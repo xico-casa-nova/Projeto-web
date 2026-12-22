@@ -20,24 +20,8 @@ class LocalController extends Controller
                     'class' => AccessControl::class,
                     'rules' => [
                         [
-                            'actions' => ['index', 'view'],
                             'allow' => true,
-                            'roles' => ['viewLocal'],
-                        ],
-                        [
-                            'actions' => ['create'],
-                            'allow' => true,
-                            'roles' => ['createLocal'],
-                        ],
-                        [
-                            'actions' => ['update'],
-                            'allow' => true,
-                            'roles' => ['updateLocal'],
-                        ],
-                        [
-                            'actions' => ['delete'],
-                            'allow' => true,
-                            'roles' => ['deleteLocal'],
+                            'roles' => ['manageLocations'],
                         ],
                     ],
                 ],
