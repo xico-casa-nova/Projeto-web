@@ -5,6 +5,7 @@ namespace backend\controllers;
 use common\models\Evento;
 use backend\models\EventoSearch;
 use Yii;
+use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -16,6 +17,31 @@ class EventoController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+                'access' => [
+                    'class' => AccessControl::class,
+                    'rules' => [
+                        [
+                            'actions' => ['index', 'view'],
+                            'allow' => true,
+                            'roles' => ['admin', 'gestor'],
+                        ],
+                        [
+                            'actions' => ['aprovar'],
+                            'allow' => true,
+                            'roles' => ['accessBackend'],
+                        ],
+                        [
+                            'actions' => ['recusar'],
+                            'allow' => true,
+                            'roles' => ['rejectEventRequest'],
+                        ],
+                        [
+                            'actions' => ['delete'],
+                            'allow' => true,
+                            'roles' => ['deleteEvent'],
+                        ],
+                    ],
+                ],
                 'verbs' => [
                     'class' => VerbFilter::className(),
                     'actions' => [
@@ -75,7 +101,7 @@ class EventoController extends Controller
         $model->save(false);
 
         Evento::updateAll(
-            ['estado' => Evento::ESTADO_CANCELADO],
+            ['estado' => Evento::ESTADO_RECUSADO],
             [
                 'and',
                 ['local_id' => $model->local_id],
@@ -85,7 +111,7 @@ class EventoController extends Controller
             ]
         );
 
-        Yii::$app->session->setFlash('success', 'Reserva aprovada com sucesso. Outros pedidos pendentes para o mesmo dia foram cancelados.');
+        Yii::$app->session->setFlash('success', 'Reserva aprovada com sucesso. Outros pedidos pendentes para o mesmo espaço e dia foram recusados automaticamente.');
         return $this->redirect(['view', 'id' => $model->id]);
     }
 
@@ -98,7 +124,7 @@ class EventoController extends Controller
             return $this->redirect(['index']);
         }
 
-        $model->estado = Evento::ESTADO_CANCELADO;
+        $model->estado = Evento::ESTADO_RECUSADO;
         $model->save(false);
 
         Yii::$app->session->setFlash('success', 'Pedido de reserva recusado.');

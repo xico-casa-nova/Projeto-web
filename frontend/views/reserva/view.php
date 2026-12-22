@@ -11,6 +11,14 @@ $this->params['breadcrumbs'][] = $this->title;
 
 $local = $model->local;
 $estimativa = $model->calcularEstimativa();
+$badgeStyle = match ($model->estado) {
+    Evento::ESTADO_RASCUNHO => 'background-color: #b45309; color: #ffffff;',
+    Evento::ESTADO_AGENDADO => 'background-color: #2d6a4f; color: #ffffff;',
+    Evento::ESTADO_CONCLUIDO => 'background-color: #4b5563; color: #ffffff;',
+    Evento::ESTADO_CANCELADO => 'background-color: #7a2222; color: #ffffff;',
+    Evento::ESTADO_RECUSADO => 'background-color: #991b1b; color: #ffffff;',
+    default => 'background-color: var(--burgundy); color: #ffffff;',
+};
 ?>
 <div class="reserva-view py-5 mt-4">
     <div class="row justify-content-center">
@@ -19,7 +27,7 @@ $estimativa = $model->calcularEstimativa();
                 <div class="card-body p-4 p-md-5">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                         <div>
-                            <span class="badge text-uppercase px-2 py-1 mb-2" style="background-color: var(--burgundy); color: #ffffff;">
+                            <span class="badge text-uppercase px-2 py-1 mb-2" style="<?= $badgeStyle ?>">
                                 <?= Html::encode($model->displayEstado()) ?>
                             </span>
                             <h1 class="font-serif h2 fw-bold mb-0" style="color: var(--burgundy);">

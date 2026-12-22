@@ -13,6 +13,7 @@ class Evento extends ActiveRecord
     public const ESTADO_EM_EXECUCAO = 'em_execucao';
     public const ESTADO_CONCLUIDO = 'concluido';
     public const ESTADO_CANCELADO = 'cancelado';
+    public const ESTADO_RECUSADO = 'recusado';
 
     public static function tableName(): string
     {
@@ -99,6 +100,7 @@ class Evento extends ActiveRecord
             self::ESTADO_EM_EXECUCAO => 'Em Execução',
             self::ESTADO_CONCLUIDO => 'Concluído',
             self::ESTADO_CANCELADO => 'Cancelado',
+            self::ESTADO_RECUSADO => 'Recusado',
         ];
     }
 
@@ -157,73 +159,93 @@ class Evento extends ActiveRecord
         $this->estado = self::ESTADO_CANCELADO;
     }
 
+    public function isEstadoRecusado(): bool
+    {
+        return $this->estado === self::ESTADO_RECUSADO;
+    }
+
+    public function setEstadoToRecusado(): void
+    {
+        $this->estado = self::ESTADO_RECUSADO;
+    }
+
     public function calcularEstimativa(): array
     {
         $precoEspaco = (float) ($this->local->preco_aluguer_base ?? 0.0);
-        $convidados = max(0, (int)$this->num_estimado_pessoas);
+        $convidados = max(0, (int) $this->num_estimado_pessoas);
         $precoBasePessoa = (float) ($this->tipoEvento->preco_base_pessoa ?? 0.0);
-        $totalPessoas = round($precoBasePessoa * $convidados, 2);$totalServicos = 0.0;
+        $totalPessoas = round($precoBasePessoa * $convidados, 2);
+        $totalServicos = 0.0;
 
-        foreach ($this->eventoProdutos as$ep) {
-            $produto =$ep->produto;
+        foreach ($this->eventoProdutos as $ep) {
+            $produto = $ep->produto;
             if ($produto === null) {
                 continue;
             }
-            $preco = (float)$produto->preco;
+            $preco = (float) $produto->preco;
             if ($produto->tipo_cobranca === Produto::TIPO_COBRANCA_POR_PESSOA) {
-                $totalServicos +=$preco * ($convidados > 0 ?$convidados : 1);
+                $totalServicos += $preco * ($convidados > 0 ? $convidados : 1);
             } else {
-                $totalServicos +=$preco;
+                $totalServicos += $preco;
             }
         }
 
         $taxaOrganizacao = (float) ($this->taxa_fixa_organizacao ?? 100.0);
         $percentualPlataforma = (float) ($this->taxa_plataforma_percentual ?? 5.0);
-        $subtotal = $precoEspaco +$totalPessoas + $totalServicos +$taxaOrganizacao;
-        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);$total = round($subtotal +$taxaPlataforma, 2);
+        $subtotal = $precoEspaco + $totalPessoas + $totalServicos + $taxaOrganizacao;
+        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);
+        $total = round($subtotal + $taxaPlataforma, 2);
 
         return [
             'preco_espaco' => round($precoEspaco, 2),
-            'preco_base_pessoa' => round($precoBasePessoa, 2), 'total_pessoas' =>$totalPessoas,
+            'preco_base_pessoa' => round($precoBasePessoa, 2),
+            'total_pessoas' => $totalPessoas,
             'total_servicos' => round($totalServicos, 2),
-            'taxa_organizacao' => round($taxaOrganizacao, 2), 'taxa_plataforma' =>$taxaPlataforma,
+            'taxa_organizacao' => round($taxaOrganizacao, 2),
+            'taxa_plataforma' => $taxaPlataforma,
             'total' => $total,
         ];
     }
 
-    public static function calcularOrcamentos(int $localId, int$numConvidados, array $servicosIds = [], int$tipoEventoId = 0): array
+    public static function calcularOrcamentos(int $localId, int $numConvidados, array $servicosIds = [], int $tipoEventoId = 0): array
     {
-        $local = Local::findOne(['id' => $localId, 'ativo' => 1]);$tipoEvento = $tipoEventoId > 0 ? TipoEvento::findOne($tipoEventoId) : null;
+        $local = Local::findOne(['id' => $localId, 'ativo' => 1]);
+        $tipoEvento = $tipoEventoId > 0 ? TipoEvento::findOne($tipoEventoId) : null;
         $precoEspaco = (float) ($local->preco_aluguer_base ?? 0.0);
-        $convidados = max(0,$numConvidados);
+        $convidados = max(0, $numConvidados);
         $precoBasePessoa = (float) ($tipoEvento->preco_base_pessoa ?? 0.0);
-        $totalPessoas = round($precoBasePessoa * $convidados, 2);$totalServicos = 0.0;
+        $totalPessoas = round($precoBasePessoa * $convidados, 2);
+        $totalServicos = 0.0;
 
-        $ids = array_values(array_filter(array_map('intval',$servicosIds), static fn(int $id): bool =>$id > 0));
-        if (!empty($ids)) {$produtos = Produto::find()
+        $ids = array_values(array_filter(array_map('intval', $servicosIds), static fn(int $id): bool => $id > 0));
+        if (!empty($ids)) {
+            $produtos = Produto::find()
                 ->where(['id' => $ids, 'ativo' => 1])
                 ->all();
 
-            foreach ($produtos as$produto) {
-                $preco = (float)$produto->preco;
+            foreach ($produtos as $produto) {
+                $preco = (float) $produto->preco;
                 if ($produto->tipo_cobranca === Produto::TIPO_COBRANCA_POR_PESSOA) {
-                    $totalServicos +=$preco * ($convidados > 0 ?$convidados : 1);
+                    $totalServicos += $preco * ($convidados > 0 ? $convidados : 1);
                 } else {
-                    $totalServicos +=$preco;
+                    $totalServicos += $preco;
                 }
             }
         }
 
         $taxaOrganizacao = 100.0;
         $percentualPlataforma = 5.0;
-        $subtotal = $precoEspaco +$totalPessoas + $totalServicos +$taxaOrganizacao;
-        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);$total = round($subtotal +$taxaPlataforma, 2);
+        $subtotal = $precoEspaco + $totalPessoas + $totalServicos + $taxaOrganizacao;
+        $taxaPlataforma = round($subtotal * ($percentualPlataforma / 100), 2);
+        $total = round($subtotal + $taxaPlataforma, 2);
 
         return [
             'preco_espaco' => round($precoEspaco, 2),
-            'preco_base_pessoa' => round($precoBasePessoa, 2), 'total_pessoas' =>$totalPessoas,
+            'preco_base_pessoa' => round($precoBasePessoa, 2),
+            'total_pessoas' => $totalPessoas,
             'total_servicos' => round($totalServicos, 2),
-            'taxa_organizacao' => round($taxaOrganizacao, 2), 'taxa_plataforma' =>$taxaPlataforma,
+            'taxa_organizacao' => round($taxaOrganizacao, 2),
+            'taxa_plataforma' => $taxaPlataforma,
             'total' => $total,
         ];
     }

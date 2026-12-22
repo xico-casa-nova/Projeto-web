@@ -12,9 +12,6 @@ $locais = $locais ?? [];
 
 $this->title = 'Espaços';
 $this->params['breadcrumbs'][] = $this->title;
-$this->registerCssFile('@web/css/espacos.css', [ // Adiciona o arquivo CSS específico para esta página
-    'depends' => [AppAsset::class],
-]);
 $this->params['meta_description'] = 'Explore os espaços disponíveis na EventLink e encontre o local ideal para o seu evento.';
 ?>
 
@@ -101,7 +98,7 @@ $this->params['meta_description'] = 'Explore os espaços disponíveis na EventLi
                             <div class="card-price">
                                 <div class="d-flex justify-content-between align-items-baseline mb-3">
                                     <div>
-                                        <?= Yii::$app->formatter->asCurrency($local->preco_aluguer_base, 'EUR') ?> <span>&bull; até <?= Html::encode((string)$local->capacidade_total) ?></span>
+                                        <?= Yii::$app->formatter->asCurrency($local->preco_aluguer_base, 'EUR') ?> <span>&bull; até <?= Html::encode((string)$local->capacidade_total) ?> pessoas</span>
                                     </div>
                                 </div>
                                 <?= Html::a('Ver espaço', ['site/espaco-detalhe', 'id' => $local->id], [

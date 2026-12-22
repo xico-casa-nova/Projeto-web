@@ -7,6 +7,7 @@ namespace backend\controllers;
 use common\models\Evento;
 use common\models\LoginForm;
 use common\models\Local;
+use common\models\TipoEvento;
 use common\models\User;
 use Yii;
 use yii\filters\AccessControl;
@@ -60,7 +61,7 @@ class SiteController extends Controller
     public function actionIndex(): string
     {
         $totalLocais = Local::find()->count();
-        $locaisAtivos = Local::find()->where(['ativo' => 1])->count();
+        $totalEventos = Evento::find()->count();
         $totalUtilizadores = User::find()->count();
         $capacidadeTotal = (int) Local::find()->where(['ativo' => 1])->sum('capacidade_total');
 
@@ -70,18 +71,19 @@ class SiteController extends Controller
             ->all();
 
         $ultimosEventos = Evento::find()
+            ->with(['cliente', 'local', 'tipoEvento'])
             ->orderBy(['id' => SORT_DESC])
             ->limit(5)
             ->all();
 
-        $ultimosTiposEvento = \common\models\TipoEvento::find()
+        $ultimosTiposEvento = TipoEvento::find()
             ->orderBy(['id' => SORT_DESC])
             ->limit(5)
             ->all();
 
         return $this->render('index', [
             'totalLocais' => $totalLocais,
-            'locaisAtivos' => $locaisAtivos,
+            'totalEventos' => $totalEventos,
             'totalUtilizadores' => $totalUtilizadores,
             'capacidadeTotal' => $capacidadeTotal,
             'ultimosLocais' => $ultimosLocais,
