@@ -60,6 +60,14 @@ return [
                 ],
                 [
                     'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/evento',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET {id}/produtos' => 'produtos',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
                     'controller' => [
                         'api/fatura',
                         'api/fatura-linha',
@@ -67,7 +75,6 @@ return [
                         'api/local-foto',
                         'api/produto',
                         'api/tipo-evento',
-                        'api/evento',
                         'api/user-detail',
                     ],
                     'pluralize' => false,

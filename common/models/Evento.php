@@ -91,6 +91,15 @@ class Evento extends ActiveRecord
     {
         return $this->hasOne(TipoEvento::class, ['id' => 'tipo_evento_id']);
     }
+    
+    public function fields(): array
+    {
+        $fields = parent::fields();
+        $fields['produtos'] = function (self $model) {
+            return $model->produtos;
+        };
+        return $fields;
+    }
 
     public static function optsEstado(): array
     {
