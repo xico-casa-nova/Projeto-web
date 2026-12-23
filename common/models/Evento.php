@@ -8,7 +8,7 @@ use yii\db\ActiveRecord;
 
 class Evento extends ActiveRecord
 {
-    public const ESTADO_RASCUNHO = 'rascunho';
+    public const ESTADO_RASCUNHO = 'pendente';
     public const ESTADO_AGENDADO = 'agendado';
     public const ESTADO_EM_EXECUCAO = 'em_execucao';
     public const ESTADO_CONCLUIDO = 'concluido';
