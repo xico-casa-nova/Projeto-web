@@ -5,7 +5,7 @@ declare(strict_types=1);
 use common\models\Fatura;
 use yii\helpers\Html;
 
-$this->title = 'Fatura #' . $model->id;
+$this->title = 'Fatura';
 $this->params['breadcrumbs'][] = ['label' => 'As Minhas Reservas', 'url' => ['/reserva/index']];
 $this->params['breadcrumbs'][] = $this->title;
 
@@ -63,7 +63,7 @@ $badgeStyle = match ($model->estado) {
                         EventLink
                     </h1>
                     <p class="mb-0 small text-uppercase fw-semibold" style="color: var(--text-dark); letter-spacing: 0.08em; opacity: 0.75;">
-                        Fatura #<?= Html::encode($model->id) ?>
+                        Fatura
                     </p>
                 </div>
 

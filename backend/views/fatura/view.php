@@ -23,7 +23,7 @@ $estadoClasse = match ($model->estado) {
 <div class="fatura-view">
     <div class="box box-primary">
         <div class="box-header with-border">
-            <h3 class="box-title"><?= Html::encode($this->title) ?></h3>
+            <h3 class="box-title">Detalhes da Fatura</h3>
             <div class="box-tools pull-right">
                 <?php if ($model->isEstadoPendente() || $model->isEstadoVencida()): ?>
                     <?= Html::a('<i class="fa fa-check"></i> Marcar como Paga', ['marcar-paga', 'id' => $model->id], [

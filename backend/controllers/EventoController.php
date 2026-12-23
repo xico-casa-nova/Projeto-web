@@ -156,10 +156,19 @@ class EventoController extends Controller
 
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
 
+        if (\common\models\Fatura::find()->where(['evento_id' => $model->id])->exists()) {
+            Yii::$app->session->setFlash('error', 'Não é possível eliminar este evento porque já tem uma fatura associada.');
+            return $this->redirect(['index']);
+        }
+
+        $model->delete();
+
+        Yii::$app->session->setFlash('success', 'Evento eliminado com sucesso.');
         return $this->redirect(['index']);
     }
+
 
     protected function findModel($id)
     {

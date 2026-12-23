@@ -48,6 +48,12 @@ use yii\helpers\Html;
                         'url' => ['/tipo-evento/index'],
                     ],
                     [
+                        'label' => 'Serviços Extra',
+                        'icon' => 'gift',
+                        'url' => ['/produto/index'],
+                        'visible' => Yii::$app->user->can('admin') || Yii::$app->user->can('gestor'),
+                    ],
+                    [
                         'label' => 'Utilizadores',
                         'icon' => 'users',
                         'url' => ['/user/index'],

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use common\models\Evento;
+use common\models\Produto;
 use yii\bootstrap5\ActiveForm;
 use yii\helpers\Html;
 use yii\helpers\Json;
@@ -21,6 +22,13 @@ $datasOcupadas = Evento::find()
 
 $datasOcupadasJson = Json::encode($datasOcupadas);
 $inputDataId = Html::getInputId($model, 'data_inicio');
+
+$categoriasLabels = Produto::optsCategoria();
+$tiposCobrancaLabels = Produto::optsTipoCobranca();
+$servicosPorCategoria = [];
+foreach ($servicosExtra as $servico) {
+    $servicosPorCategoria[$servico->categoria][] = $servico;
+}
 
 $this->registerCssFile('https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css');
 $this->registerJsFile('https://cdn.jsdelivr.net/npm/flatpickr', ['position' => \yii\web\View::POS_END]);
@@ -72,6 +80,41 @@ $this->registerJsFile('https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js', 
                         <div class="col-md-12">
                             <?= $form->field($model, 'descricao')->textarea(['rows' => 4]) ?>
                         </div>
+
+                        <?php if (!empty($servicosPorCategoria)): ?>
+                            <div class="col-md-12 mt-3">
+                                <label class="form-label fw-semibold mb-2" style="color: var(--burgundy);">Serviços Extra</label>
+                                <div class="p-3 rounded-2" style="background-color: var(--bg-color); border: 1px solid rgba(31, 25, 22, 0.12);">
+                                    <?php foreach ($servicosPorCategoria as $categoria => $listaServicos): ?>
+                                        <div class="mb-3">
+                                            <div class="small text-uppercase fw-bold mb-2" style="color: var(--burgundy); letter-spacing: 0.04em;">
+                                                <?= Html::encode($categoriasLabels[$categoria] ?? $categoria) ?>
+                                            </div>
+                                            <div class="d-flex flex-column gap-2">
+                                                <?php foreach ($listaServicos as $servico): ?>
+                                                    <?php
+                                                    $checked = in_array((int) $servico->id, $servicosSelecionados, true);
+                                                    $precoFormatado = number_format((float) $servico->preco, 2, ',', ' ') . ' €';
+                                                    $cobrancaLabel = $tiposCobrancaLabels[$servico->tipo_cobranca] ?? $servico->tipo_cobranca;
+                                                    ?>
+                                                    <div class="form-check">
+                                                        <?= Html::checkbox('servicos_extra[]', $checked, [
+                                                            'value' => $servico->id,
+                                                            'id' => 'servico-extra-' . $servico->id,
+                                                            'class' => 'form-check-input',
+                                                        ]) ?>
+                                                        <label class="form-check-label" for="servico-extra-<?= (int) $servico->id ?>" style="color: var(--text-dark);">
+                                                            <?= Html::encode($servico->nome) ?>
+                                                            <span class="small opacity-75">(+<?= $precoFormatado ?> · <?= Html::encode($cobrancaLabel) ?>)</span>
+                                                        </label>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">

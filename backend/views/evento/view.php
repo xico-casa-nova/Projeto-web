@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use common\models\Evento;
+use common\models\Produto;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
@@ -24,11 +25,39 @@ $tipoEvento = $model->tipoEvento ?? null;
 $tipoEventoNome = $tipoEvento !== null
     ? (ArrayHelper::getValue($tipoEvento, 'nome') ?? ArrayHelper::getValue($tipoEvento, 'designacao') ?? ArrayHelper::getValue($tipoEvento, 'titulo') ?? 'N/D')
     : 'N/D';
+
+$moradaPartes = array_filter([
+    ArrayHelper::getValue($model, 'local.morada'),
+    ArrayHelper::getValue($model, 'local.cidade'),
+]);
+$moradaCompleta = !empty($moradaPartes) ? implode(', ', $moradaPartes) : 'N/D';
+
+$produtos = $model->produtos ?? [];
+$categorias = Produto::optsCategoria();
+$tiposCobranca = Produto::optsTipoCobranca();
+
+if (empty($produtos)) {
+    $servicosExtraHtml = Html::tag('span', 'Nenhum serviço extra selecionado', ['class' => 'text-muted']);
+} else {
+    $itens = [];
+    foreach ($produtos as $produto) {
+        $categoria = $categorias[$produto->categoria] ?? $produto->categoria;
+        $cobranca = $tiposCobranca[$produto->tipo_cobranca] ?? $produto->tipo_cobranca;
+        $preco = number_format((float) $produto->preco, 2, ',', ' ') . ' €';
+        $itens[] = Html::tag(
+            'li',
+            Html::encode($produto->nome)
+                . ' <span class="text-muted">(' . Html::encode($categoria) . ' · ' . Html::encode($cobranca) . ' · ' . $preco . ')</span>',
+            ['style' => 'margin-bottom: 4px;']
+        );
+    }
+    $servicosExtraHtml = Html::tag('ul', implode('', $itens), ['class' => 'list-unstyled', 'style' => 'margin-bottom: 0;']);
+}
 ?>
 <div class="evento-view">
     <div class="box box-primary">
         <div class="box-header with-border">
-            <h3 class="box-title"><?= Html::encode($this->title) ?></h3>
+            <h3 class="box-title">Detalhes do Evento</h3>
             <div class="box-tools pull-right">
                 <?php if ($model->estado === Evento::ESTADO_RASCUNHO): ?>
                     <?= Html::a('<i class="fa fa-check"></i> Aprovar', ['aprovar', 'id' => $model->id], [
@@ -84,6 +113,10 @@ $tipoEventoNome = $tipoEvento !== null
                         'value' => ArrayHelper::getValue($model, 'local.nome', 'N/D'),
                     ],
                     [
+                        'label' => 'Morada',
+                        'value' => $moradaCompleta,
+                    ],
+                    [
                         'label' => 'Tipo de Evento',
                         'value' => $tipoEventoNome,
                     ],
@@ -106,8 +139,9 @@ $tipoEventoNome = $tipoEvento !== null
                         'value' => !empty($model->data_inicio) ? date('d/m/Y', strtotime($model->data_inicio)) : 'N/D',
                     ],
                     [
-                        'label' => 'Duração',
-                        'value' => '24 horas',
+                        'label' => 'Serviços Extra',
+                        'format' => 'raw',
+                        'value' => $servicosExtraHtml,
                     ],
                     [
                         'attribute' => 'estado',

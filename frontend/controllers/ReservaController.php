@@ -186,9 +186,37 @@ class ReservaController extends Controller
 
             if ($jaOcupado) {
                 $model->addError('data_inicio', 'Este espaço já se encontra confirmado e reservado para a data selecionada.');
-            } elseif ($model->save()) {
-                Yii::$app->session->setFlash('success', 'Reserva atualizada com sucesso.');
-                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                $servicosIds = Yii::$app->request->post('servicos_extra', []);
+                $transaction = Yii::$app->db->beginTransaction();
+                try {
+                    if ($model->save()) {
+                        EventoProduto::deleteAll(['evento_id' => $model->id]);
+
+                        if (is_array($servicosIds) && !empty($servicosIds)) {
+                            $servicos = Produto::find()
+                                ->where(['id' => array_map('intval', $servicosIds), 'ativo' => 1])
+                                ->all();
+
+                            foreach ($servicos as $servico) {
+                                $ep = new EventoProduto();
+                                $ep->evento_id = $model->id;
+                                $ep->produto_id = $servico->id;
+                                $ep->save(false);
+                            }
+                        }
+
+                        $transaction->commit();
+                        Yii::$app->session->setFlash('success', 'Reserva atualizada com sucesso.');
+                        return $this->redirect(['view', 'id' => $model->id]);
+                    }
+                    $transaction->rollBack();
+                } catch (\Throwable $e) {
+                    if ($transaction->isActive) {
+                        $transaction->rollBack();
+                    }
+                    throw $e;
+                }
             }
         }
 
@@ -198,9 +226,21 @@ class ReservaController extends Controller
             'nome'
         );
 
+        $servicosExtra = Produto::find()
+            ->where(['ativo' => 1])
+            ->orderBy(['categoria' => SORT_ASC, 'nome' => SORT_ASC])
+            ->all();
+
+        $servicosSelecionados = array_map(
+            static fn(EventoProduto $ep): int => (int) $ep->produto_id,
+            $model->eventoProdutos
+        );
+
         return $this->render('update', [
             'model' => $model,
             'tiposEvento' => $tiposEvento,
+            'servicosExtra' => $servicosExtra,
+            'servicosSelecionados' => $servicosSelecionados,
         ]);
     }
 
