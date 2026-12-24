@@ -76,6 +76,10 @@ class ReservaController extends Controller
 
     public function actionCreate(?int $local_id = null): string|Response
     {
+        if (!Yii::$app->request->isPost && $local_id !== null) {
+            return $this->redirect(['/site/espaco-detalhe', 'id' => $local_id]);
+        }
+
         $model = new Evento();
         $model->cliente_id = (int) Yii::$app->user->id;
         $model->estado = Evento::ESTADO_RASCUNHO;
