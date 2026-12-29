@@ -2,8 +2,11 @@
 
 namespace backend\modules\api\controllers;
 
-use yii\rest\ActiveController;
+use common\models\Local;
+use common\models\LocalFoto;
 use yii\filters\auth\QueryParamAuth;
+use yii\rest\ActiveController;
+use yii\web\NotFoundHttpException;
 
 class LocalFotoController extends ActiveController
 {
@@ -16,5 +19,18 @@ class LocalFotoController extends ActiveController
             'class' => QueryParamAuth::class,
         ];
         return $behaviors;
+    }
+
+    public function actionPorLocal($id)
+    {
+        $local = Local::findOne($id);
+        if ($local === null) {
+            throw new NotFoundHttpException('Local não encontrado.');
+        }
+
+        return LocalFoto::find()
+            ->where(['local_id' => $local->id])
+            ->orderBy(['ordem' => SORT_ASC])
+            ->all();
     }
 }

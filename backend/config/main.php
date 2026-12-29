@@ -68,11 +68,18 @@ return [
                 ],
                 [
                     'class' => 'yii\rest\UrlRule',
+                    'controller' => 'api/local-foto',
+                    'pluralize' => false,
+                    'extraPatterns' => [
+                        'GET local/{id}' => 'por-local',
+                    ],
+                ],
+                [
+                    'class' => 'yii\rest\UrlRule',
                     'controller' => [
                         'api/fatura',
                         'api/fatura-linha',
                         'api/local',
-                        'api/local-foto',
                         'api/produto',
                         'api/tipo-evento',
                         'api/user-detail',
