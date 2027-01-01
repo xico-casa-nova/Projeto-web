@@ -97,5 +97,76 @@ class Local extends ActiveRecord
     {
         return $this->hasMany(LocalFoto::class, ['local_id' => 'id']);
     }
-}
 
+    public function afterSave($insert, $changedAttributes)
+    {
+        parent::afterSave($insert, $changedAttributes);
+
+        if ($insert) {
+            $preco = number_format((float) $this->preco_aluguer_base, 2, ',', '.');
+            $msg = "Foi criado um novo local: \"{$this->nome}\", em {$this->cidade} (morada: {$this->morada}, capacidade: {$this->capacidade_total}, preco base: {$preco} euros).";
+            $this->FazPublishNoMosquitto('INSERT', $msg);
+            return;
+        }
+
+        unset($changedAttributes['atualizado_em']);
+        $alteracoes = [];
+
+        foreach ($changedAttributes as $campo => $valorAntigo) {
+            $valorNovo = $this->$campo;
+            if ($valorAntigo != $valorNovo) {
+                $label = $this->getAttributeLabel($campo);
+                $de = ($valorAntigo === null || $valorAntigo === '') ? 'vazio' : $valorAntigo;
+                $para = ($valorNovo === null || $valorNovo === '') ? 'vazio' : $valorNovo;
+                $alteracoes[] = "{$label}: \"{$de}\" -> \"{$para}\"";
+            }
+        }
+
+        if (empty($alteracoes)) {
+            return;
+        }
+
+        $detalhes = implode('; ', $alteracoes);
+        $msg = "O local \"{$this->nome}\" (ID {$this->id}) foi atualizado — {$detalhes}.";
+        $this->FazPublishNoMosquitto('UPDATE', $msg);
+    }
+
+    public function afterDelete()
+    {
+        parent::afterDelete();
+
+        $msg = "Foi eliminado o local \"{$this->nome}\", em {$this->cidade} (ID {$this->id}).";
+        $this->FazPublishNoMosquitto('DELETE', $msg);
+    }
+
+    public function FazPublishNoMosquitto($canal, $msg)
+    {
+        $server = Yii::$app->params['mqtt.host'] ?? '127.0.0.1';
+        $port = (int) (Yii::$app->params['mqtt.port'] ?? 1883);
+        $username = Yii::$app->params['mqtt.username'] ?? '';
+        $password = Yii::$app->params['mqtt.password'] ?? '';
+        $client_id = 'evl-' . uniqid();
+
+        $phpMqttPath = dirname(__DIR__, 2) . '/mosquitto/phpMQTT.php';
+        if (!file_exists($phpMqttPath)) {
+            Yii::warning("Ficheiro phpMQTT.php não encontrado em: {$phpMqttPath}", __METHOD__);
+            return;
+        }
+
+        require_once $phpMqttPath;
+
+        try {
+            $mqtt = new \backend\mosquitto\phpMQTT($server, $port, $client_id);
+
+            if ($mqtt->connect(true, null, $username, $password)) {
+                $mqtt->publish($canal, $msg, 0);
+                $mqtt->close();
+            } else {
+                Yii::warning("MQTT timeout ao ligar a {$server}:{$port}", __METHOD__);
+            }
+        } catch (\Throwable $e) {
+            Yii::warning('Erro ao publicar no MQTT: ' . $e->getMessage(), __METHOD__);
+        }
+    }
+}
+//mosquitto_sub -h 127.0.0.1 -t "INSERT" -t "UPDATE" -t "DELETE" -v

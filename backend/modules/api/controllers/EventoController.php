@@ -5,9 +5,11 @@ namespace backend\modules\api\controllers;
 use Yii;
 use yii\rest\ActiveController;
 use yii\filters\auth\QueryParamAuth;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use common\models\Evento;
 use common\models\EventoProduto;
+use common\models\User;
 
 class EventoController extends ActiveController
 {
@@ -29,11 +31,53 @@ class EventoController extends ActiveController
         return $actions;
     }
 
+    private function isAdminOrGestor(?User $identity): bool
+    {
+        if ($identity === null) {
+            return false;
+        }
+
+        return $identity->isAdmin()
+            || strtolower((string) $identity->getRole()) === 'gestor'
+            || Yii::$app->user->can('admin')
+            || Yii::$app->user->can('gestor');
+    }
+
+    public function checkAccess($action, $model = null, $params = [])
+    {
+        /** @var User|null $identity */
+        $identity = Yii::$app->user->identity;
+
+        if ($identity === null) {
+            throw new ForbiddenHttpException('Acesso negado.');
+        }
+
+        if (in_array($action, ['index', 'view'], true)) {
+            return;
+        }
+
+        if (in_array($action, ['update', 'delete'], true) && !$this->isAdminOrGestor($identity)) {
+            throw new ForbiddenHttpException('Apenas utilizadores admin ou gestor podem alterar ou apagar eventos.');
+        }
+    }
+
     public function actionCreate()
     {
-        $request = Yii::$app->request;
+        $bodyParams = Yii::$app->request->getBodyParams();
+
+        /** @var User $identity */
+        $identity = Yii::$app->user->identity;
+        if (!$identity->isAdmin()) {
+            $bodyParams['cliente_id'] = $identity->id;
+            unset(
+                $bodyParams['estado'],
+                $bodyParams['taxa_fixa_organizacao'],
+                $bodyParams['taxa_plataforma_percentual']
+            );
+        }
+
         $model = new Evento();
-        $model->load($request->getBodyParams(), '');
+        $model->load($bodyParams, '');
 
         $transaction = Yii::$app->db->beginTransaction();
         try {
@@ -43,12 +87,15 @@ class EventoController extends ActiveController
                 return $model->errors;
             }
 
-            $produtosIds = $request->getBodyParam('produtos', []);
-            if (is_array($produtosIds)) {
+            if (isset($bodyParams['produtos']) && is_array($bodyParams['produtos'])) {
+                $produtosIds = array_unique(array_map('intval', $bodyParams['produtos']));
                 foreach ($produtosIds as $produtoId) {
+                    if ($produtoId <= 0) {
+                        continue;
+                    }
                     $eventoProduto = new EventoProduto();
                     $eventoProduto->evento_id = $model->id;
-                    $eventoProduto->produto_id = (int) $produtoId;
+                    $eventoProduto->produto_id = $produtoId;
                     if ($eventoProduto->hasAttribute('quantidade')) {
                         $eventoProduto->quantidade = 1;
                     }
@@ -61,6 +108,7 @@ class EventoController extends ActiveController
             }
 
             $transaction->commit();
+            $model->refresh();
             Yii::$app->response->statusCode = 201;
             return $model;
         } catch (\Throwable $e) {
@@ -71,12 +119,14 @@ class EventoController extends ActiveController
 
     public function actionUpdate($id)
     {
+        $this->checkAccess('update');
+
         $model = Evento::findOne($id);
         if (!$model) {
             throw new NotFoundHttpException('Evento não encontrado.');
         }
 
-        if ($model->estado !== 'pendente') {
+        if ($model->estado !== Evento::ESTADO_RASCUNHO) {
             Yii::$app->response->statusCode = 422;
             return ['estado' => ['Só é possível editar reservas pendentes.']];
         }
